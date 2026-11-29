@@ -1,0 +1,937 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+const ANALYTICS_API =
+  "https://www.luxarnahotel.com/api/analytics";
+
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+export type RevenueSources = {
+  lodging?: number;
+  kitchen?: number;
+  bar?: number;
+  spa?: number;
+  total?: number;
+};
+
+export type RoomStat = {
+  roomType: string;
+  roomCount: number;
+  nightlyRate: number;
+
+  monthlyBookings: number;
+  yearlyBookings: number;
+
+  monthlyRevenue: number;
+  yearlyRevenue: number;
+
+  monthlyRoomNights: number;
+  yearlyRoomNights: number;
+
+  monthlyOccupancyRate: number;
+  yearlyOccupancyRate: number;
+};
+
+export type MostBookedRoomSummary = {
+  roomType: string;
+  monthlyBookings: number;
+  yearlyBookings: number;
+};
+
+export type HighestRevenueRoomSummary = {
+  roomType: string;
+  monthlyRevenue: number;
+  yearlyRevenue: number;
+};
+
+export type HighestOccupancyRoomSummary = {
+  roomType: string;
+  monthlyOccupancyRate: number;
+  yearlyOccupancyRate: number;
+};
+
+export type LeastBookedRoomSummary = {
+  roomType: string;
+  monthlyBookings: number;
+  yearlyBookings: number;
+};
+
+export type RoomStatsSummary = {
+  mostBookedRoom: MostBookedRoomSummary | null;
+
+  highestRevenueRoom:
+    | HighestRevenueRoomSummary
+    | null;
+
+  highestOccupancyRoom:
+    | HighestOccupancyRoomSummary
+    | null;
+
+  leastBookedRoom:
+    | LeastBookedRoomSummary
+    | null;
+};
+
+export type KitchenMenuItemStat = {
+  menuItem: string;
+
+  quantitySold: number;
+  totalSales: number;
+  revenue: number;
+
+  averageRevenuePerItem: number;
+  averageSaleValue: number;
+
+  revenueShare: number;
+
+  revenueRank: number | null;
+  quantityRank: number | null;
+};
+
+export type KitchenDailyPerformance = {
+  date: string;
+
+  revenue: number;
+  totalSales: number;
+  itemsSold: number;
+};
+
+export type KitchenAnalytics = {
+  totalRevenue: number;
+  totalSales: number;
+  totalItemsSold: number;
+  averageSaleValue: number;
+
+  /*
+   * Every unique Kitchen description.
+   * Used by the menu-item search.
+   */
+  menuItemStats: KitchenMenuItemStat[];
+
+  /*
+   * Top 10 rankings.
+   */
+  topSellingItems: KitchenMenuItemStat[];
+  topRevenueItems: KitchenMenuItemStat[];
+
+  /*
+   * Daily Kitchen performance.
+   */
+  dailyPerformance: KitchenDailyPerformance[];
+
+  /*
+   * Performance leaders.
+   */
+  highestRevenueItem: KitchenMenuItemStat | null;
+  mostSoldItem: KitchenMenuItemStat | null;
+
+  highestRevenueDay:
+    KitchenDailyPerformance | null;
+
+  busiestSalesDay:
+    KitchenDailyPerformance | null;
+
+  /*
+   * Number of unique descriptions
+   * recorded during this period.
+   */
+  totalUniqueMenuItems: number;
+};
+
+export type BarDrinkStat = {
+  drinkName: string;
+  quantitySold: number;
+  totalSales: number;
+  revenue: number;
+  averageRevenuePerDrink: number;
+  averageSaleValue: number;
+  revenueShare: number;
+};
+
+export type BarDailyPerformance = {
+  date: string;
+  revenue: number;
+  totalSales: number;
+  drinksSold: number;
+};
+
+export type BarAnalytics = {
+  totalRevenue: number;
+  totalSales: number;
+  totalDrinksSold: number;
+  averageSaleValue: number;
+  averageRevenuePerDrink: number;
+
+  drinkStats: BarDrinkStat[];
+  topSellingDrinks: BarDrinkStat[];
+  topRevenueDrinks: BarDrinkStat[];
+
+  dailyPerformance: BarDailyPerformance[];
+
+  highestRevenueDrink: BarDrinkStat | null;
+  mostSoldDrink: BarDrinkStat | null;
+
+  highestRevenueDay: BarDailyPerformance | null;
+  busiestSalesDay: BarDailyPerformance | null;
+};
+
+export type AnalyticsData = {
+  period?: {
+    start: string;
+    end: string;
+  };
+
+  totalRevenue?: number;
+  totalBookings?: number;
+  uniqueGuests?: number;
+  totalRoomNights?: number;
+
+  occupancyRate?: number;
+  averageDailyRate?: number;
+  revPAR?: number;
+
+  lodgingRevenue?: number;
+  kitchenRevenue?: number;
+  barRevenue?: number;
+  spaRevenue?: number;
+
+  revenueSources?: RevenueSources;
+
+  kitchenAnalytics?: KitchenAnalytics;
+  barAnalytics?: BarAnalytics;
+
+  roomStats?: RoomStat[];
+  roomStatsSummary?: RoomStatsSummary;
+};
+
+export type AnalyticsPeriod = {
+  label: string;
+  start: string;
+  end: string;
+  data: AnalyticsData;
+};
+
+export type MonthlyRevenue = {
+  month: string;
+  revenue: number;
+};
+
+export type MonthlyDepartmentRevenue = {
+  month: string;
+  revenue: number;
+};
+
+type AnalyticsContextValue = {
+  currentPeriod: AnalyticsPeriod | null;
+  previousPeriod: AnalyticsPeriod | null;
+  olderPeriod: AnalyticsPeriod | null;
+
+  reportPeriods: AnalyticsPeriod[];
+
+  monthlyRevenue: MonthlyRevenue[];
+
+  monthlyLodgingRevenue:
+    MonthlyDepartmentRevenue[];
+
+  isLoading: boolean;
+  error: string;
+
+  refreshAnalytics: () => void;
+};
+
+type AnalyticsProviderProps = {
+  children: ReactNode;
+};
+
+type DateRange = {
+  start: string;
+  end: string;
+};
+
+const AnalyticsContext =
+  createContext<AnalyticsContextValue | null>(
+    null,
+  );
+
+function formatDate(date: Date): string {
+  const year = date.getFullYear();
+
+  const month = String(
+    date.getMonth() + 1,
+  ).padStart(2, "0");
+
+  const day = String(
+    date.getDate(),
+  ).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getDaysInMonth(
+  year: number,
+  monthIndex: number,
+): number {
+  return new Date(
+    year,
+    monthIndex + 1,
+    0,
+  ).getDate();
+}
+
+/**
+ * Returns a full calendar-month range.
+ *
+ * Example:
+ * July 2026 -> July 1 to July 31
+ */
+function getFullMonthRange(
+  year: number,
+  monthIndex: number,
+): DateRange {
+  const startDate = new Date(
+    year,
+    monthIndex,
+    1,
+  );
+
+  const endDate = new Date(
+    year,
+    monthIndex + 1,
+    0,
+  );
+
+  return {
+    start: formatDate(startDate),
+    end: formatDate(endDate),
+  };
+}
+
+/**
+ * Returns a month-to-date range using the supplied
+ * comparison day.
+ *
+ * Example when comparisonDay is 6:
+ *
+ * August -> August 1 to August 6
+ * July   -> July 1 to July 6
+ * June   -> June 1 to June 6
+ *
+ * The day is automatically clamped for shorter months.
+ */
+function getMonthToDateRange(
+  year: number,
+  monthIndex: number,
+  comparisonDay: number,
+): DateRange {
+  const lastDayOfMonth = getDaysInMonth(
+    year,
+    monthIndex,
+  );
+
+  const safeEndDay = Math.min(
+    Math.max(comparisonDay, 1),
+    lastDayOfMonth,
+  );
+
+  const startDate = new Date(
+    year,
+    monthIndex,
+    1,
+  );
+
+  const endDate = new Date(
+    year,
+    monthIndex,
+    safeEndDay,
+  );
+
+  return {
+    start: formatDate(startDate),
+    end: formatDate(endDate),
+  };
+}
+
+function getShiftedMonth(
+  baseDate: Date,
+  monthOffset: number,
+) {
+  const shiftedDate = new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth() + monthOffset,
+    1,
+  );
+
+  return {
+    year: shiftedDate.getFullYear(),
+    monthIndex: shiftedDate.getMonth(),
+  };
+}
+
+function getPeriodLabel(
+  year: number,
+  monthIndex: number,
+  startDay: number,
+  endDay: number,
+): string {
+  const monthAndYear =
+    new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      year: "numeric",
+    }).format(
+      new Date(year, monthIndex, 1),
+    );
+
+  if (startDay === 1) {
+    return `${monthAndYear}, days 1–${endDay}`;
+  }
+
+  return `${monthAndYear}, days ${startDay}–${endDay}`;
+}
+
+function getMonthLabel(
+  year: number,
+  monthIndex: number,
+): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(
+    new Date(year, monthIndex, 1),
+  );
+}
+
+function getDayFromDateString(
+  dateString: string,
+): number {
+  const parts = dateString.split("-");
+
+  const day = Number(parts[2]);
+
+  return Number.isFinite(day)
+    ? day
+    : 1;
+}
+
+function getTotalRevenue(
+  data: AnalyticsData,
+): number {
+  const directTotal =
+    data.revenueSources?.total ??
+    data.totalRevenue;
+
+  if (typeof directTotal === "number") {
+    return directTotal;
+  }
+
+  return (
+    (data.revenueSources?.lodging ??
+      data.lodgingRevenue ??
+      0) +
+    (data.revenueSources?.kitchen ??
+      data.kitchenRevenue ??
+      0) +
+    (data.revenueSources?.bar ??
+      data.barRevenue ??
+      0) +
+    (data.revenueSources?.spa ??
+      data.spaRevenue ??
+      0)
+  );
+}
+
+function getLodgingRevenue(
+  data: AnalyticsData,
+): number {
+  return (
+    data.revenueSources?.lodging ??
+    data.lodgingRevenue ??
+    0
+  );
+}
+
+async function fetchAnalytics(
+  start: string,
+  end: string,
+  signal?: AbortSignal,
+): Promise<AnalyticsData> {
+  const url = new URL(ANALYTICS_API);
+
+  url.searchParams.set("start", start);
+  url.searchParams.set("end", end);
+
+  const response = await fetch(
+    url.toString(),
+    {
+      signal,
+      headers: {
+        Accept: "application/json",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Analytics request failed with status ${response.status}.`,
+    );
+  }
+
+  return (
+    await response.json()
+  ) as AnalyticsData;
+}
+
+async function fetchAnalyticsRange(
+  range: DateRange,
+  label: string,
+  signal?: AbortSignal,
+): Promise<AnalyticsPeriod> {
+  const data = await fetchAnalytics(
+    range.start,
+    range.end,
+    signal,
+  );
+
+  return {
+    label,
+    start: range.start,
+    end: range.end,
+    data,
+  };
+}
+
+async function fetchFullMonthPeriod(
+  year: number,
+  monthIndex: number,
+  signal?: AbortSignal,
+): Promise<AnalyticsPeriod> {
+  const range = getFullMonthRange(
+    year,
+    monthIndex,
+  );
+
+  return fetchAnalyticsRange(
+    range,
+    getMonthLabel(year, monthIndex),
+    signal,
+  );
+}
+
+async function fetchComparablePeriod(
+  year: number,
+  monthIndex: number,
+  comparisonDay: number,
+  signal?: AbortSignal,
+): Promise<AnalyticsPeriod> {
+  const range = getMonthToDateRange(
+    year,
+    monthIndex,
+    comparisonDay,
+  );
+
+  const endDay = getDayFromDateString(
+    range.end,
+  );
+
+  const label = getPeriodLabel(
+    year,
+    monthIndex,
+    1,
+    endDay,
+  );
+
+  return fetchAnalyticsRange(
+    range,
+    label,
+    signal,
+  );
+}
+
+export function AnalyticsProvider({
+  children,
+}: AnalyticsProviderProps) {
+  const [
+    currentPeriod,
+    setCurrentPeriod,
+  ] =
+    useState<AnalyticsPeriod | null>(
+      null,
+    );
+
+  const [
+    previousPeriod,
+    setPreviousPeriod,
+  ] =
+    useState<AnalyticsPeriod | null>(
+      null,
+    );
+
+  const [
+    olderPeriod,
+    setOlderPeriod,
+  ] =
+    useState<AnalyticsPeriod | null>(
+      null,
+    );
+
+    const [
+  reportPeriods,
+  setReportPeriods,
+] = useState<AnalyticsPeriod[]>([]);
+
+  const [
+    monthlyRevenue,
+    setMonthlyRevenue,
+  ] =
+    useState<MonthlyRevenue[]>([]);
+
+  const [
+    monthlyLodgingRevenue,
+    setMonthlyLodgingRevenue,
+  ] = useState<
+    MonthlyDepartmentRevenue[]
+  >([]);
+
+  const [
+    isLoading,
+    setIsLoading,
+  ] = useState(true);
+
+  const [error, setError] =
+    useState("");
+
+  const [
+    refreshKey,
+    setRefreshKey,
+  ] = useState(0);
+
+  const refreshAnalytics =
+    useCallback(() => {
+      setRefreshKey(
+        (current) => current + 1,
+      );
+    }, []);
+
+  useEffect(() => {
+    const controller =
+      new AbortController();
+
+    async function loadAnalytics() {
+      setIsLoading(true);
+      setError("");
+
+      try {
+        const today = new Date();
+
+        const currentYear =
+          today.getFullYear();
+
+        const currentMonthIndex =
+          today.getMonth();
+
+        const currentDay =
+          today.getDate();
+
+        const currentMonth =
+          getShiftedMonth(today, 0);
+
+        const previousMonth =
+          getShiftedMonth(today, -1);
+
+        const olderMonth =
+          getShiftedMonth(today, -2);
+
+        /*
+         * Executive comparisons use equal
+         * month-to-date periods.
+         *
+         * Example on August 6:
+         *
+         * Current:  August 1–6
+         * Previous: July 1–6
+         * Older:    June 1–6
+         */
+        const [
+          requestedCurrentPeriod,
+          requestedPreviousPeriod,
+          requestedOlderPeriod,
+        ] = await Promise.all([
+          fetchComparablePeriod(
+            currentMonth.year,
+            currentMonth.monthIndex,
+            currentDay,
+            controller.signal,
+          ),
+
+          fetchComparablePeriod(
+            previousMonth.year,
+            previousMonth.monthIndex,
+            currentDay,
+            controller.signal,
+          ),
+
+          fetchComparablePeriod(
+            olderMonth.year,
+            olderMonth.monthIndex,
+            currentDay,
+            controller.signal,
+          ),
+        ]);
+
+        if (controller.signal.aborted) {
+          return;
+        }
+        
+/*
+ * Reports dropdown:
+ * Current month first, then previous
+ * completed months back to January.
+ */
+        /*
+         * Always keep the actual current month
+         * as the current period.
+         *
+         * Do not replace an empty current month
+         * with the previous month because zero
+         * activity is still valid live data.
+         */
+        setCurrentPeriod(
+          requestedCurrentPeriod,
+        );
+
+        setPreviousPeriod(
+          requestedPreviousPeriod,
+        );
+
+        setOlderPeriod(
+          requestedOlderPeriod,
+        );
+
+        /*
+         * Build the yearly chart.
+         *
+         * Past months use full-month totals.
+         * The current month uses month-to-date.
+         * Future months remain at zero and are
+         * not requested from the API.
+         */
+        const completedMonthIndexes =
+          Array.from(
+            {
+              length:
+                currentMonthIndex + 1,
+            },
+            (_, index) => index,
+          );
+
+        const availableYearlyPeriods =
+          await Promise.all(
+            completedMonthIndexes.map(
+              async (monthIndex) => {
+                if (
+                  monthIndex ===
+                  currentMonthIndex
+                ) {
+                  return fetchComparablePeriod(
+                    currentYear,
+                    monthIndex,
+                    currentDay,
+                    controller.signal,
+                  );
+                }
+
+                return fetchFullMonthPeriod(
+                  currentYear,
+                  monthIndex,
+                  controller.signal,
+                );
+              },
+            ),
+          );
+
+        if (controller.signal.aborted) {
+          return;
+        }
+        setReportPeriods(
+  [...availableYearlyPeriods].reverse(),
+);
+
+        const periodByMonthIndex =
+          new Map<
+            number,
+            AnalyticsPeriod
+          >();
+
+        availableYearlyPeriods.forEach(
+          (period, index) => {
+            const monthIndex =
+              completedMonthIndexes[index];
+
+            periodByMonthIndex.set(
+              monthIndex,
+              period,
+            );
+          },
+        );
+
+        const totalRevenueByMonth =
+          MONTH_NAMES.map(
+            (month, monthIndex) => {
+              const period =
+                periodByMonthIndex.get(
+                  monthIndex,
+                );
+
+              return {
+                month,
+                revenue: period
+                  ? getTotalRevenue(
+                      period.data,
+                    )
+                  : 0,
+              };
+            },
+          );
+
+        const lodgingRevenueByMonth =
+          MONTH_NAMES.map(
+            (month, monthIndex) => {
+              const period =
+                periodByMonthIndex.get(
+                  monthIndex,
+                );
+
+              return {
+                month,
+                revenue: period
+                  ? getLodgingRevenue(
+                      period.data,
+                    )
+                  : 0,
+              };
+            },
+          );
+
+        setMonthlyRevenue(
+          totalRevenueByMonth,
+        );
+
+        setMonthlyLodgingRevenue(
+          lodgingRevenueByMonth,
+        );
+      } catch (requestError) {
+        if (
+          requestError instanceof
+            DOMException &&
+          requestError.name ===
+            "AbortError"
+        ) {
+          return;
+        }
+
+        console.error(
+          "[AnalyticsContext] Unable to load analytics:",
+          requestError,
+        );
+
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load analytics.",
+        );
+      } finally {
+        if (
+          !controller.signal.aborted
+        ) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadAnalytics();
+
+    return () => {
+      controller.abort();
+    };
+  }, [refreshKey]);
+
+  useEffect(() => {
+    const refreshInterval =
+      window.setInterval(
+        refreshAnalytics,
+        60_000,
+      );
+
+    return () => {
+      window.clearInterval(
+        refreshInterval,
+      );
+    };
+  }, [refreshAnalytics]);
+
+const value =
+  useMemo<AnalyticsContextValue>(
+    () => ({
+      currentPeriod,
+      previousPeriod,
+      olderPeriod,
+      reportPeriods,
+      monthlyRevenue,
+      monthlyLodgingRevenue,
+      isLoading,
+      error,
+      refreshAnalytics,
+    }),
+     [
+  currentPeriod,
+  previousPeriod,
+  olderPeriod,
+  reportPeriods,
+  monthlyRevenue,
+  monthlyLodgingRevenue,
+  isLoading,
+  error,
+  refreshAnalytics,
+],
+    );
+
+  return (
+    <AnalyticsContext.Provider
+      value={value}
+    >
+      {children}
+    </AnalyticsContext.Provider>
+  );
+}
+
+export function useAnalytics() {
+  const context =
+    useContext(AnalyticsContext);
+
+  if (!context) {
+    throw new Error(
+      "useAnalytics must be used inside AnalyticsProvider.",
+    );
+  }
+
+  return context;
+}
