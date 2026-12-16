@@ -4,7 +4,9 @@ import {
   type ReactNode,
 } from "react";
 
-import { Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
+
+import { useAuth } from "../context/AuthContext";
 
 import Sidebar, {
   type PageKey,
@@ -21,6 +23,8 @@ export default function DashboardLayout({
   currentPage,
   onNavigate,
 }: DashboardLayoutProps) {
+  const { logout } = useAuth();
+
   const [
     isSidebarOpen,
     setIsSidebarOpen,
@@ -73,6 +77,17 @@ export default function DashboardLayout({
           <span className="mobile-topbar-title">
             NIKI&apos;S ANALYTICS
           </span>
+        </div>
+
+        <div className="session-bar">
+          <button
+            type="button"
+            className="logout-button"
+            onClick={logout}
+          >
+            <LogOut size={16} />
+            Log out
+          </button>
         </div>
 
         {children}

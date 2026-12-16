@@ -8,8 +8,11 @@ import {
   type ReactNode,
 } from "react";
 
-const ANALYTICS_API =
-  "https://www.luxarnahotel.com/api/analytics";
+import { ANALYTICS_API_URL } from "../config";
+import { useAuth } from "./AuthContext";
+
+/** Thrown when the API rejects the token (HTTP 401). */
+class UnauthorizedError extends Error {}
 
 const MONTH_NAMES = [
   "Jan",
@@ -472,9 +475,10 @@ function getLodgingRevenue(
 async function fetchAnalytics(
   start: string,
   end: string,
+  token: string,
   signal?: AbortSignal,
 ): Promise<AnalyticsData> {
-  const url = new URL(ANALYTICS_API);
+  const url = new URL(ANALYTICS_API_URL);
 
   url.searchParams.set("start", start);
   url.searchParams.set("end", end);
@@ -485,9 +489,16 @@ async function fetchAnalytics(
       signal,
       headers: {
         Accept: "application/json",
+        Authorization: `Bearer ${token}`,
       },
     },
   );
+
+  if (response.status === 401) {
+    throw new UnauthorizedError(
+      "Session expired.",
+    );
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -503,11 +514,13 @@ async function fetchAnalytics(
 async function fetchAnalyticsRange(
   range: DateRange,
   label: string,
+  token: string,
   signal?: AbortSignal,
 ): Promise<AnalyticsPeriod> {
   const data = await fetchAnalytics(
     range.start,
     range.end,
+    token,
     signal,
   );
 
@@ -522,6 +535,7 @@ async function fetchAnalyticsRange(
 async function fetchFullMonthPeriod(
   year: number,
   monthIndex: number,
+  token: string,
   signal?: AbortSignal,
 ): Promise<AnalyticsPeriod> {
   const range = getFullMonthRange(
@@ -532,6 +546,7 @@ async function fetchFullMonthPeriod(
   return fetchAnalyticsRange(
     range,
     getMonthLabel(year, monthIndex),
+    token,
     signal,
   );
 }
@@ -540,6 +555,7 @@ async function fetchComparablePeriod(
   year: number,
   monthIndex: number,
   comparisonDay: number,
+  token: string,
   signal?: AbortSignal,
 ): Promise<AnalyticsPeriod> {
   const range = getMonthToDateRange(
@@ -562,6 +578,7 @@ async function fetchComparablePeriod(
   return fetchAnalyticsRange(
     range,
     label,
+    token,
     signal,
   );
 }
@@ -569,6 +586,8 @@ async function fetchComparablePeriod(
 export function AnalyticsProvider({
   children,
 }: AnalyticsProviderProps) {
+  const { token, expireSession } = useAuth();
+
   const [
     currentPeriod,
     setCurrentPeriod,
@@ -636,6 +655,10 @@ export function AnalyticsProvider({
       new AbortController();
 
     async function loadAnalytics() {
+      if (!token) {
+        return;
+      }
+
       setIsLoading(true);
       setError("");
 
@@ -679,6 +702,7 @@ export function AnalyticsProvider({
             currentMonth.year,
             currentMonth.monthIndex,
             currentDay,
+            token,
             controller.signal,
           ),
 
@@ -686,6 +710,7 @@ export function AnalyticsProvider({
             previousMonth.year,
             previousMonth.monthIndex,
             currentDay,
+            token,
             controller.signal,
           ),
 
@@ -693,6 +718,7 @@ export function AnalyticsProvider({
             olderMonth.year,
             olderMonth.monthIndex,
             currentDay,
+            token,
             controller.signal,
           ),
         ]);
@@ -755,6 +781,7 @@ export function AnalyticsProvider({
                     currentYear,
                     monthIndex,
                     currentDay,
+                    token,
                     controller.signal,
                   );
                 }
@@ -762,6 +789,7 @@ export function AnalyticsProvider({
                 return fetchFullMonthPeriod(
                   currentYear,
                   monthIndex,
+                  token,
                   controller.signal,
                 );
               },
@@ -848,6 +876,15 @@ export function AnalyticsProvider({
           return;
         }
 
+        if (
+          requestError instanceof
+          UnauthorizedError
+        ) {
+          controller.abort();
+          expireSession();
+          return;
+        }
+
         console.error(
           "[AnalyticsContext] Unable to load analytics:",
           requestError,
@@ -872,7 +909,7 @@ export function AnalyticsProvider({
     return () => {
       controller.abort();
     };
-  }, [refreshKey]);
+  }, [refreshKey, token, expireSession]);
 
   useEffect(() => {
     const refreshInterval =
