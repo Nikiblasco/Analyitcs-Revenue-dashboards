@@ -14,7 +14,11 @@ import {
   Trophy,
   type LucideIcon,
 } from "lucide-react";
-import { formatNaira } from "../lib/format";
+import {
+  calculateComparableChange,
+  formatNaira,
+} from "../lib/format";
+import { getSpaRevenue } from "../lib/spa";
 
 type TimelineItem = {
   date: string;
@@ -54,29 +58,6 @@ function getKitchenRevenue(data: AnalyticsData): number {
     data.revenueSources?.kitchen ??
       data.kitchenRevenue ??
       0
-  );
-}
-
-function getSpaRevenue(data: AnalyticsData): number {
-  return toNumber(
-    data.revenueSources?.spa ??
-      data.spaRevenue ??
-      0
-  );
-}
-
-function calculateChange(
-  currentValue: number,
-  previousValue: number
-): number {
-  if (previousValue === 0) {
-    return currentValue > 0 ? 100 : 0;
-  }
-
-  return (
-    ((currentValue - previousValue) /
-      previousValue) *
-    100
   );
 }
 
@@ -129,14 +110,17 @@ export default function BusinessTimeline() {
     const kitchenRevenue =
       getKitchenRevenue(current);
 
+    const previousKitchenRevenue =
+      getKitchenRevenue(previous);
+
     const spaRevenue = getSpaRevenue(current);
 
-    const revenueChange = calculateChange(
+    const revenueChange = calculateComparableChange(
       currentRevenue,
       previousRevenue
     );
 
-    const bookingChange = calculateChange(
+    const bookingChange = calculateComparableChange(
       currentBookings,
       previousBookings
     );
@@ -156,10 +140,21 @@ export default function BusinessTimeline() {
 
     const items: TimelineItem[] = [];
 
-    if (revenueChange >= 5) {
+    if (revenueChange === null) {
       items.push({
         date: currentPeriod.label,
-        title: "Revenue improved month over month",
+        title: "No revenue comparison available",
+        description: `Total revenue reached ${formatNaira(
+          currentRevenue
+        )}. ${
+          previousPeriod.label
+        } has no recorded revenue, so there is nothing to compare with.`,
+        icon: CircleDollarSign,
+      });
+    } else if (revenueChange >= 5) {
+      items.push({
+        date: currentPeriod.label,
+        title: "Revenue is up vs same days last month",
         description: `Total revenue increased by ${formatPercentage(
           revenueChange
         )} compared with ${
@@ -170,7 +165,7 @@ export default function BusinessTimeline() {
     } else if (revenueChange < 0) {
       items.push({
         date: currentPeriod.label,
-        title: "Revenue finished below the previous month",
+        title: "Revenue is down vs same days last month",
         description: `Total revenue declined by ${formatPercentage(
           revenueChange
         )} compared with ${
@@ -224,7 +219,21 @@ export default function BusinessTimeline() {
       });
     }
 
-    if (kitchenRevenue > 0) {
+    if (
+      kitchenRevenue > 0 &&
+      kitchenRevenue <= previousKitchenRevenue
+    ) {
+      items.push({
+        date: currentPeriod.label,
+        title: "Kitchen sales recorded",
+        description: `Kitchen sales generated ${formatNaira(
+          kitchenRevenue
+        )}, representing ${kitchenShare.toFixed(
+          1
+        )}% of total revenue.`,
+        icon: CookingPot,
+      });
+    } else if (kitchenRevenue > 0) {
       items.push({
         date: currentPeriod.label,
         title: "Kitchen revenue contributed to growth",
@@ -245,7 +254,7 @@ export default function BusinessTimeline() {
       });
     }
 
-    if (bookingChange >= 10) {
+    if (bookingChange !== null && bookingChange >= 10) {
       items.push({
         date: currentPeriod.label,
         title: "Booking activity accelerated",
@@ -258,7 +267,7 @@ export default function BusinessTimeline() {
         )} bookings.`,
         icon: Trophy,
       });
-    } else if (bookingChange < 0) {
+    } else if (bookingChange !== null && bookingChange < 0) {
       items.push({
         date: currentPeriod.label,
         title: "Booking pace slowed",

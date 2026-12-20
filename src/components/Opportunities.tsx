@@ -15,13 +15,13 @@ import {
   useAnalytics,
   type AnalyticsData,
 } from "../context/AnalyticsContext";
-import { formatNaira } from "../lib/format";
+import { getSpaRevenue, hasSpaData } from "../lib/spa";
 
 type Opportunity = {
   priority: string;
   title: string;
   description: string;
-  impact: string;
+  impact?: string;
   icon: LucideIcon;
 };
 
@@ -59,16 +59,6 @@ function getKitchenRevenue(
   return toNumber(
     data.revenueSources?.kitchen ??
       data.kitchenRevenue ??
-      0
-  );
-}
-
-function getSpaRevenue(
-  data: AnalyticsData
-): number {
-  return toNumber(
-    data.revenueSources?.spa ??
-      data.spaRevenue ??
       0
   );
 }
@@ -115,6 +105,8 @@ export default function Opportunities() {
     const spa =
       getSpaRevenue(current);
 
+    const showSpa = hasSpaData(current, previous);
+
     const occupancy =
       getOccupancy(current);
 
@@ -132,9 +124,6 @@ export default function Opportunities() {
         title: "Increase weekday occupancy",
         description:
           "Occupancy is below the ideal range. Launch weekday promotions and corporate offers.",
-        impact: `Potential uplift: ${formatNaira(
-          revenue * 0.12
-        )}`,
         icon: CalendarDays,
       });
     }
@@ -159,14 +148,11 @@ export default function Opportunities() {
         title: "Promote room & dining packages",
         description:
           "Kitchen revenue is contributing a small share of total revenue.",
-        impact: `Potential uplift: ${formatNaira(
-          revenue * 0.08
-        )}`,
         icon: UtensilsCrossed,
       });
     }
 
-    if (spa === 0) {
+    if (showSpa && spa === 0) {
       list.push({
         priority: "Growth Opportunity",
         title: "Promote spa services",
@@ -198,8 +184,9 @@ export default function Opportunities() {
       list.push({
         priority: "Growth Opportunity",
         title: "Diversify guest spending",
-        description:
-          "The hotel relies heavily on room revenue. Increase restaurant, spa and bar promotions.",
+        description: showSpa
+          ? "The hotel relies heavily on room revenue. Increase restaurant, spa and bar promotions."
+          : "The hotel relies heavily on room revenue. Increase restaurant and bar promotions.",
         impact: "Higher total revenue",
         icon: BedDouble,
       });
@@ -298,15 +285,17 @@ export default function Opportunities() {
                             }
                           </p>
 
-                          <div className="opportunity-impact">
-                            {
-                              opportunity.impact
-                            }
+                          {opportunity.impact && (
+                            <div className="opportunity-impact">
+                              {
+                                opportunity.impact
+                              }
 
-                            <ArrowUpRight
-                              size={14}
-                            />
-                          </div>
+                              <ArrowUpRight
+                                size={14}
+                              />
+                            </div>
+                          )}
                         </div>
                       </article>
                     );

@@ -13,3 +13,9 @@ export const ADMIN_TOKEN_URL: string = new URL(
   "/api/admin/token",
   ANALYTICS_API_URL,
 ).toString();
+
+/**
+ * Name used in the Overview greeting ("Good evening, <name>.").
+ * Leave empty to show just "Good evening."
+ */
+export const GREETING_NAME = "Mrs. Eguruanya";

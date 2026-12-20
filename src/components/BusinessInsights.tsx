@@ -14,7 +14,11 @@ import {
   useAnalytics,
   type AnalyticsData,
 } from "../context/AnalyticsContext";
-import { formatNaira } from "../lib/format";
+import {
+  calculateComparableChange,
+  formatNaira,
+} from "../lib/format";
+import { getSpaRevenue, hasSpaData } from "../lib/spa";
 
 type BusinessInsight = {
   type: string;
@@ -65,31 +69,8 @@ function getBarRevenue(data: AnalyticsData): number {
   );
 }
 
-function getSpaRevenue(data: AnalyticsData): number {
-  return toNumber(
-    data.revenueSources?.spa ??
-      data.spaRevenue ??
-      0
-  );
-}
-
 function getBookings(data: AnalyticsData): number {
   return toNumber(data.totalBookings);
-}
-
-function calculateChange(
-  currentValue: number,
-  previousValue: number
-): number {
-  if (previousValue === 0) {
-    return currentValue > 0 ? 100 : 0;
-  }
-
-  return (
-    ((currentValue - previousValue) /
-      previousValue) *
-    100
-  );
 }
 
 export default function BusinessInsights() {
@@ -124,6 +105,8 @@ export default function BusinessInsights() {
     const barRevenue = getBarRevenue(current);
     const spaRevenue = getSpaRevenue(current);
 
+    const showSpa = hasSpaData(current, previous);
+
     const occupancy = toNumber(
       current.occupancyRate
     );
@@ -132,17 +115,17 @@ export default function BusinessInsights() {
     const previousBookings =
       getBookings(previous);
 
-    const revenueChange = calculateChange(
+    const revenueChange = calculateComparableChange(
       totalRevenue,
       previousRevenue
     );
 
-    const kitchenChange = calculateChange(
+    const kitchenChange = calculateComparableChange(
       kitchenRevenue,
       previousKitchenRevenue
     );
 
-    const bookingChange = calculateChange(
+    const bookingChange = calculateComparableChange(
       bookings,
       previousBookings
     );
@@ -167,10 +150,21 @@ export default function BusinessInsights() {
 
     const generatedInsights: BusinessInsight[] = [];
 
-    if (revenueChange >= 5) {
+    if (revenueChange === null) {
+      generatedInsights.push({
+        type: "Performance",
+        title: "No revenue comparison available",
+        description: `${currentPeriod.label} revenue is ${formatNaira(
+          totalRevenue
+        )}. ${
+          previousPeriod.label
+        } has no recorded revenue, so there is nothing to compare with.`,
+        icon: CircleDollarSign,
+      });
+    } else if (revenueChange >= 5) {
       generatedInsights.push({
         type: "Growth",
-        title: "Revenue is growing month over month",
+        title: "Revenue is up vs same days last month",
         description: `${currentPeriod.label} revenue increased by ${formatPercentage(
           revenueChange
         )} compared with ${
@@ -181,7 +175,7 @@ export default function BusinessInsights() {
     } else if (revenueChange < 0) {
       generatedInsights.push({
         type: "Attention",
-        title: "Revenue declined from the previous month",
+        title: "Revenue is down vs same days last month",
         description: `${currentPeriod.label} revenue decreased by ${formatPercentage(
           revenueChange
         )} compared with ${
@@ -193,7 +187,7 @@ export default function BusinessInsights() {
       generatedInsights.push({
         type: "Performance",
         title: "Revenue remains relatively stable",
-        description: `${currentPeriod.label} revenue is close to the previous month's result, with total revenue of ${formatNaira(
+        description: `${currentPeriod.label} revenue is close to the same days last month, with total revenue of ${formatNaira(
           totalRevenue
         )}.`,
         icon: CircleDollarSign,
@@ -236,6 +230,19 @@ export default function BusinessInsights() {
         description:
           "No kitchen revenue appears in this reporting period. Uploading restaurant reports will improve the accuracy of departmental analysis.",
         icon: AlertTriangle,
+      });
+    } else if (kitchenChange === null) {
+      generatedInsights.push({
+        type: "Performance",
+        title: "Kitchen revenue recorded",
+        description: `Kitchen generated ${formatNaira(
+          kitchenRevenue
+        )}, representing ${kitchenShare.toFixed(
+          1
+        )}% of total revenue. ${
+          previousPeriod.label
+        } has no kitchen revenue to compare with.`,
+        icon: CookingPot,
       });
     } else if (kitchenChange >= 5) {
       generatedInsights.push({
@@ -283,7 +290,9 @@ export default function BusinessInsights() {
       generatedInsights.push({
         type: "Growth",
         title: "Non-room revenue is becoming significant",
-        description: `Kitchen, bar, and spa contributed ${nonRoomShare.toFixed(
+        description: `${
+          showSpa ? "Kitchen, bar, and spa" : "Kitchen and bar"
+        } contributed ${nonRoomShare.toFixed(
           1
         )}% of total revenue, showing strong guest spending beyond accommodation.`,
         icon: TrendingUp,
@@ -292,19 +301,20 @@ export default function BusinessInsights() {
       generatedInsights.push({
         type: "Opportunity",
         title: "Increase guest spending outside lodging",
-        description:
-          "Room and dining packages, spa promotions, and bar offers could increase average revenue per guest.",
+        description: showSpa
+          ? "Room and dining packages, spa promotions, and bar offers could increase average revenue per guest."
+          : "Room and dining packages and bar offers could increase average revenue per guest.",
         icon: Lightbulb,
       });
     }
 
-    if (bookingChange < -5) {
+    if (bookingChange !== null && bookingChange < -5) {
       generatedInsights.push({
         type: "Attention",
         title: "Booking volume has slowed",
         description: `Bookings declined by ${formatPercentage(
           bookingChange
-        )} compared with the previous month. Review upcoming demand and promotional activity.`,
+        )} vs same days last month. Review upcoming demand and promotional activity.`,
         icon: AlertTriangle,
       });
     }

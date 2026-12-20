@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import {
   BedDouble,
   CalendarCheck,
@@ -15,13 +15,18 @@ import {
   useAnalytics,
   type AnalyticsData,
 } from "../context/AnalyticsContext";
+import {
+  calculateComparableChange,
+  formatSignedPercent,
+} from "../lib/format";
+import { getSpaRevenue, hasSpaData } from "../lib/spa";
 
-type MetricDirection = "up" | "down";
+/* "none" = no comparison available, so no arrow is shown. */
+type MetricDirection = "up" | "down" | "none";
 
 type HealthMetric = {
   label: string;
   value: string;
-  status: string;
   direction: MetricDirection;
   icon: LucideIcon;
 };
@@ -50,14 +55,6 @@ function getKitchenRevenue(
   );
 }
 
-function getSpaRevenue(data: AnalyticsData): number {
-  return toNumber(
-    data.revenueSources?.spa ??
-      data.spaRevenue ??
-      0
-  );
-}
-
 function getOccupancy(data: AnalyticsData): number {
   return toNumber(data.occupancyRate);
 }
@@ -70,66 +67,10 @@ function getRevPAR(data: AnalyticsData): number {
   return toNumber(data.revPAR);
 }
 
-function calculateChange(
-  currentValue: number,
-  previousValue: number
-): number {
-  if (previousValue === 0) {
-    return currentValue > 0 ? 100 : 0;
-  }
-
-  return (
-    ((currentValue - previousValue) /
-      previousValue) *
-    100
-  );
-}
-
-function formatPercentage(value: number): string {
-  const rounded = Math.abs(value).toFixed(1);
-
-  if (value > 0) {
-    return `+${rounded}%`;
-  }
-
-  if (value < 0) {
-    return `-${rounded}%`;
-  }
-
-  return "0.0%";
-}
-
 function getDirection(
   value: number
 ): MetricDirection {
   return value >= 0 ? "up" : "down";
-}
-
-function getStatus(
-  change: number,
-  currentValue: number
-): string {
-  if (currentValue === 0) {
-    return "No data";
-  }
-
-  if (change >= 10) {
-    return "Excellent";
-  }
-
-  if (change >= 3) {
-    return "Strong";
-  }
-
-  if (change > -3) {
-    return "Stable";
-  }
-
-  if (change > -10) {
-    return "Needs attention";
-  }
-
-  return "Declining";
 }
 
 export default function BusinessHealth() {
@@ -139,6 +80,15 @@ export default function BusinessHealth() {
     isLoading,
     error,
   } = useAnalytics();
+
+  /* Spa is hidden until there is real spa revenue (see lib/spa.ts). */
+  const showSpa = hasSpaData(
+    currentPeriod?.data,
+    previousPeriod?.data
+  );
+
+  /* Number of metric tiles: 6 with Spa, 5 without. */
+  const tileCount = showSpa ? 6 : 5;
 
   const healthMetrics = useMemo<HealthMetric[]>(
     () => {
@@ -174,12 +124,16 @@ export default function BusinessHealth() {
           previous: getKitchenRevenue(previous),
           icon: CookingPot,
         },
-        {
-          label: "Spa",
-          current: getSpaRevenue(current),
-          previous: getSpaRevenue(previous),
-          icon: Sparkles,
-        },
+        ...(showSpa
+          ? [
+              {
+                label: "Spa",
+                current: getSpaRevenue(current),
+                previous: getSpaRevenue(previous),
+                icon: Sparkles,
+              },
+            ]
+          : []),
         {
           label: "RevPAR",
           current: getRevPAR(current),
@@ -189,60 +143,24 @@ export default function BusinessHealth() {
       ];
 
       return metricData.map((metric) => {
-        const change = calculateChange(
+        const change = calculateComparableChange(
           metric.current,
           metric.previous
         );
 
         return {
           label: metric.label,
-          value: formatPercentage(change),
-          status: getStatus(
-            change,
-            metric.current
-          ),
-          direction: getDirection(change),
+          value: formatSignedPercent(change),
+          direction:
+            change === null
+              ? ("none" as const)
+              : getDirection(change),
           icon: metric.icon,
         };
       });
     },
-    [currentPeriod, previousPeriod]
+    [currentPeriod, previousPeriod, showSpa]
   );
-
-  const overallStatus = useMemo(() => {
-    if (healthMetrics.length === 0) {
-      return "Unavailable";
-    }
-
-    const activeMetrics = healthMetrics.filter(
-      (metric) => metric.status !== "No data"
-    );
-
-    if (activeMetrics.length === 0) {
-      return "No data";
-    }
-
-    const positiveMetrics = activeMetrics.filter(
-      (metric) => metric.direction === "up"
-    ).length;
-
-    const positivePercentage =
-      positiveMetrics / activeMetrics.length;
-
-    if (positivePercentage >= 0.8) {
-      return "Excellent";
-    }
-
-    if (positivePercentage >= 0.6) {
-      return "Strong";
-    }
-
-    if (positivePercentage >= 0.4) {
-      return "Stable";
-    }
-
-    return "Needs attention";
-  }, [healthMetrics]);
 
   return (
     <section className="business-health-card">
@@ -261,18 +179,6 @@ export default function BusinessHealth() {
             </small>
           )}
         </div>
-
-        <div className="business-health-summary">
-          <span>Overall Trend</span>
-
-          <strong>
-            {isLoading
-              ? "Loading..."
-              : error
-                ? "Unavailable"
-                : overallStatus}
-          </strong>
-        </div>
       </div>
 
       {error && (
@@ -282,9 +188,16 @@ export default function BusinessHealth() {
       )}
 
       {!error && (
-        <div className="business-health-grid">
+        <div
+          className="business-health-grid"
+          style={
+            {
+              "--health-columns": tileCount,
+            } as CSSProperties
+          }
+        >
           {isLoading
-            ? Array.from({ length: 6 }).map(
+            ? Array.from({ length: tileCount }).map(
                 (_, index) => (
                   <article
                     className="health-metric"
@@ -306,9 +219,9 @@ export default function BusinessHealth() {
                 const Icon = metric.icon;
 
                 const TrendIcon =
-                  metric.direction === "up"
-                    ? TrendingUp
-                    : TrendingDown;
+                  metric.direction === "down"
+                    ? TrendingDown
+                    : TrendingUp;
 
                 return (
                   <article
@@ -323,16 +236,15 @@ export default function BusinessHealth() {
                       <span>{metric.label}</span>
 
                       <div className="health-metric-value">
-                        <TrendIcon size={15} />
+                        {metric.direction !==
+                          "none" && (
+                          <TrendIcon size={15} />
+                        )}
 
                         <strong>
                           {metric.value}
                         </strong>
                       </div>
-
-                      <small>
-                        {metric.status}
-                      </small>
                     </div>
                   </article>
                 );

@@ -2,7 +2,6 @@ import BusinessHealth from "../components/BusinessHealth";
 import Opportunities from "../components/Opportunities";
 import BusinessInsights from "../components/BusinessInsights";
 import BusinessTimeline from "../components/BusinessTimeline";
-import TomorrowsOutlook from "../components/TomorrowsOutlook";
 import RevenueSources from "../components/RevenueSources";
 import RevenueChart from "../components/RevenueChart";
 import HeroOverview from "../components/HeroOverview";
@@ -126,7 +125,6 @@ function DashboardContent() {
           </div>
 
           <div className="secondary-analytics-grid">
-            <TomorrowsOutlook />
             <BusinessTimeline />
           </div>
 

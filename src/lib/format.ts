@@ -56,3 +56,41 @@ export function calculatePercentageChange(
 
   return ((currentValue - previousValue) / previousValue) * 100;
 }
+
+/** Text shown wherever a change cannot be calculated. */
+export const NO_COMPARISON = "No comparison";
+
+/**
+ * Percentage change from previousValue to currentValue, or null when there
+ * is nothing to compare with (previous is zero or less). Unlike
+ * calculatePercentageChange it never invents a +100% for a zero baseline.
+ */
+export function calculateComparableChange(
+  currentValue: number,
+  previousValue: number,
+): number | null {
+  if (previousValue <= 0) {
+    return null;
+  }
+
+  return ((currentValue - previousValue) / previousValue) * 100;
+}
+
+/** 12.34 -> "+12.3%", -4 -> "-4.0%", 0 -> "0.0%", null -> "No comparison" */
+export function formatSignedPercent(change: number | null): string {
+  if (change === null) {
+    return NO_COMPARISON;
+  }
+
+  const rounded = Math.abs(change).toFixed(1);
+
+  if (change > 0) {
+    return `+${rounded}%`;
+  }
+
+  if (change < 0) {
+    return `-${rounded}%`;
+  }
+
+  return "0.0%";
+}

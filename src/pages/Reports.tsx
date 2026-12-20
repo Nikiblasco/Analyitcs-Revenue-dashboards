@@ -33,6 +33,7 @@ import {
 } from "recharts";
 import { useAnalytics } from "../context/AnalyticsContext";
 import { formatNaira, formatPercent } from "../lib/format";
+import { hasSpaData } from "../lib/spa";
 
 
 type DepartmentRow = {
@@ -291,15 +292,15 @@ const comparisonPeriod =
    * Spa is not connected to the server yet (spaRevenue is always 0), so its
    * row is left out of the table, chart and CSV until it has real figures.
    */
+  const showSpa = hasSpaData(data, comparisonData);
+
   const departmentRows = useMemo(
     () =>
       allDepartmentRows.filter(
         (department) =>
-          department.name !== "Spa" ||
-          department.revenue !== 0 ||
-          department.previousRevenue !== 0,
+          department.name !== "Spa" || showSpa,
       ),
-    [allDepartmentRows],
+    [allDepartmentRows, showSpa],
   );
 
   const departmentChartData =

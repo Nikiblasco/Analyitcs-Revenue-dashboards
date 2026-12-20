@@ -807,7 +807,7 @@ h1 {
 
 .secondary-analytics-grid {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
+  grid-template-columns: 1fr;
   gap: 24px;
   margin-top: 24px;
   align-items: stretch;
@@ -1253,7 +1253,7 @@ h1 {
 
 .business-health-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--health-columns, 6), minmax(0, 1fr));
   gap: 14px;
 }
 

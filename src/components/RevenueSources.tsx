@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { useAnalytics } from "../context/AnalyticsContext";
+import { hasSpaData } from "../lib/spa";
 
 type RevenueSourcesData = {
   lodging?: number;
@@ -102,9 +103,16 @@ function getRevenueSources(
 export default function RevenueSources() {
   const {
     currentPeriod,
+    previousPeriod,
     isLoading,
     error,
   } = useAnalytics();
+
+  /* Spa is hidden until there is real spa revenue (see lib/spa.ts). */
+  const showSpa = hasSpaData(
+    currentPeriod?.data,
+    previousPeriod?.data,
+  );
 
   const revenueSources = useMemo(() => {
     if (!currentPeriod) {
@@ -137,7 +145,7 @@ export default function RevenueSources() {
       icon,
     });
 
-    return [
+    const allSources = [
       createSource(
         "Lodging",
         revenueSources.lodging,
@@ -159,7 +167,12 @@ export default function RevenueSources() {
         Sparkles
       ),
     ];
-  }, [revenueSources]);
+
+    return allSources.filter(
+      (source) =>
+        source.name !== "Spa" || showSpa
+    );
+  }, [revenueSources, showSpa]);
 
   const largestContributor = useMemo(() => {
     const activeSources = sources.filter(
@@ -225,7 +238,7 @@ export default function RevenueSources() {
                   "Lodging",
                   "Kitchen",
                   "Bar",
-                  "Spa",
+                  ...(showSpa ? ["Spa"] : []),
                 ].map((name) => (
                   <div
                     className="revenue-source-item"

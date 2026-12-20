@@ -9,76 +9,13 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAnalytics } from "../context/AnalyticsContext";
-import { formatNaira, formatPercent } from "../lib/format";
-
-function calculateChange(
-  currentValue: number,
-  previousValue: number,
-): number | null {
-  if (previousValue <= 0) {
-    return null;
-  }
-
-  return (
-    ((currentValue - previousValue) / previousValue) *
-    100
-  );
-}
-
-function createBusinessScore(
-  revenueChange: number | null,
-  occupancyRate: number,
-  bookingChange: number | null,
-): number {
-  const occupancyScore = Math.min(
-    Math.max((occupancyRate / 75) * 100, 0),
-    100,
-  );
-
-  const revenueScore =
-    revenueChange === null
-      ? 50
-      : Math.min(Math.max(50 + revenueChange, 0), 100);
-
-  const bookingScore =
-    bookingChange === null
-      ? 50
-      : Math.min(Math.max(50 + bookingChange, 0), 100);
-
-  return Math.round(
-    occupancyScore * 0.45 +
-      revenueScore * 0.35 +
-      bookingScore * 0.2,
-  );
-}
-
-function getScoreDetails(score: number) {
-  if (score >= 85) {
-    return {
-      label: "Excellent performance",
-      className: "excellent",
-    };
-  }
-
-  if (score >= 70) {
-    return {
-      label: "Strong performance",
-      className: "strong",
-    };
-  }
-
-  if (score >= 50) {
-    return {
-      label: "Stable performance",
-      className: "stable",
-    };
-  }
-
-  return {
-    label: "Needs attention",
-    className: "attention",
-  };
-}
+import { GREETING_NAME } from "../config";
+import {
+  calculateComparableChange,
+  formatNaira,
+  formatPercent,
+} from "../lib/format";
+import { getGreeting } from "../lib/greeting";
 
 export default function HeroOverview() {
   const {
@@ -136,9 +73,6 @@ export default function HeroOverview() {
   const totalBookings =
     currentData?.totalBookings ?? 0;
 
-  const previousBookings =
-    previousData?.totalBookings ?? 0;
-
   const barRevenue =
     currentData?.barAnalytics?.totalRevenue ??
     currentData?.barRevenue ??
@@ -151,24 +85,10 @@ export default function HeroOverview() {
     currentData?.revenueSources?.kitchen ??
     0;
 
-  const revenueChange = calculateChange(
+  const revenueChange = calculateComparableChange(
     totalRevenue,
     previousRevenue,
   );
-
-  const bookingChange = calculateChange(
-    totalBookings,
-    previousBookings,
-  );
-
-  const businessScore = createBusinessScore(
-    revenueChange,
-    occupancyRate,
-    bookingChange,
-  );
-
-  const scoreDetails =
-    getScoreDetails(businessScore);
 
   const mostBookedRoom =
     currentData?.roomStatsSummary?.mostBookedRoom;
@@ -221,7 +141,7 @@ export default function HeroOverview() {
             Live Executive Brief
           </span>
 
-          <h2>Good evening, Nicholas.</h2>
+          <h2>{getGreeting(currentTime, GREETING_NAME)}</h2>
 
           <p>
             Here is your business performance for{" "}
@@ -239,24 +159,6 @@ export default function HeroOverview() {
             <Clock3 size={16} />
             {formattedTime}
           </span>
-        </div>
-
-        <div
-          className={`business-score business-score--${scoreDetails.className}`}
-        >
-          <span>Overall Business Score</span>
-
-          <div className="business-score-value">
-            <strong>{businessScore}</strong>
-            <small>/ 100</small>
-          </div>
-
-          <p>{scoreDetails.label}</p>
-
-          <small>
-            Calculated from revenue, occupancy and
-            booking performance
-          </small>
         </div>
       </div>
 

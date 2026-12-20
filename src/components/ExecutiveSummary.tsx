@@ -10,7 +10,12 @@ import {
   Utensils,
 } from "lucide-react";
 import { useAnalytics } from "../context/AnalyticsContext";
-import { formatNaira } from "../lib/format";
+import {
+  calculateComparableChange,
+  formatNaira,
+  formatSignedPercent,
+} from "../lib/format";
+import { getSpaRevenue, hasSpaData } from "../lib/spa";
 
 type RevenueSources = {
   lodging?: number;
@@ -35,12 +40,6 @@ type AnalyticsData = {
   revenueSources?: RevenueSources;
 };
 
-type SummaryStatus =
-  | "Excellent"
-  | "Strong"
-  | "Stable"
-  | "Needs Attention";
-
 function toNumber(value: unknown): number {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
@@ -64,14 +63,6 @@ function getKitchenRevenue(
   );
 }
 
-function getSpaRevenue(data: AnalyticsData): number {
-  return toNumber(
-    data.revenueSources?.spa ??
-      data.spaRevenue ??
-      0
-  );
-}
-
 function getBookings(data: AnalyticsData): number {
   return toNumber(data.totalBookings);
 }
@@ -86,85 +77,6 @@ function getADR(data: AnalyticsData): number {
 
 function getRevPAR(data: AnalyticsData): number {
   return toNumber(data.revPAR);
-}
-
-function calculateChange(
-  currentValue: number,
-  previousValue: number
-): number {
-  if (previousValue === 0) {
-    return currentValue > 0 ? 100 : 0;
-  }
-
-  return (
-    ((currentValue - previousValue) /
-      previousValue) *
-    100
-  );
-}
-
-function formatPercentage(value: number): string {
-  const absoluteValue = Math.abs(value).toFixed(1);
-
-  if (value > 0) {
-    return `+${absoluteValue}%`;
-  }
-
-  if (value < 0) {
-    return `-${absoluteValue}%`;
-  }
-
-  return "0.0%";
-}
-
-function getOverallStatus(
-  revenueChange: number,
-  occupancy: number,
-  bookingChange: number
-): SummaryStatus {
-  let score = 0;
-
-  if (revenueChange >= 10) {
-    score += 3;
-  } else if (revenueChange >= 3) {
-    score += 2;
-  } else if (revenueChange >= 0) {
-    score += 1;
-  } else {
-    score -= 1;
-  }
-
-  if (occupancy >= 80) {
-    score += 3;
-  } else if (occupancy >= 65) {
-    score += 2;
-  } else if (occupancy >= 50) {
-    score += 1;
-  } else {
-    score -= 1;
-  }
-
-  if (bookingChange >= 5) {
-    score += 2;
-  } else if (bookingChange >= 0) {
-    score += 1;
-  } else {
-    score -= 1;
-  }
-
-  if (score >= 7) {
-    return "Excellent";
-  }
-
-  if (score >= 4) {
-    return "Strong";
-  }
-
-  if (score >= 1) {
-    return "Stable";
-  }
-
-  return "Needs Attention";
 }
 
 export default function ExecutiveSummary() {
@@ -200,12 +112,14 @@ export default function ExecutiveSummary() {
 
     const spaRevenue = getSpaRevenue(current);
 
-    const revenueChange = calculateChange(
+    const showSpa = hasSpaData(current, previous);
+
+    const revenueChange = calculateComparableChange(
       revenue,
       previousRevenue
     );
 
-    const bookingChange = calculateChange(
+    const bookingChange = calculateComparableChange(
       bookings,
       previousBookings
     );
@@ -215,23 +129,21 @@ export default function ExecutiveSummary() {
         ? (kitchenRevenue / revenue) * 100
         : 0;
 
-    const status = getOverallStatus(
-      revenueChange,
-      occupancy,
-      bookingChange
-    );
-
     const highlights: string[] = [];
 
-    if (revenueChange > 0) {
+    if (revenueChange === null) {
       highlights.push(
-        `Revenue increased ${formatPercentage(
+        `No revenue comparison is available because ${previousPeriod.label} has no recorded revenue.`
+      );
+    } else if (revenueChange > 0) {
+      highlights.push(
+        `Revenue increased ${formatSignedPercent(
           revenueChange
         )} compared with ${previousPeriod.label}.`
       );
     } else if (revenueChange < 0) {
       highlights.push(
-        `Revenue declined ${formatPercentage(
+        `Revenue declined ${formatSignedPercent(
           revenueChange
         )} compared with ${previousPeriod.label}.`
       );
@@ -271,17 +183,17 @@ export default function ExecutiveSummary() {
       );
     }
 
-    if (bookingChange > 0) {
+    if (bookingChange !== null && bookingChange > 0) {
       highlights.push(
-        `Bookings increased ${formatPercentage(
+        `Bookings increased ${formatSignedPercent(
           bookingChange
-        )} month over month.`
+        )} vs same days last month.`
       );
-    } else if (bookingChange < 0) {
+    } else if (bookingChange !== null && bookingChange < 0) {
       highlights.push(
-        `Bookings declined ${formatPercentage(
+        `Bookings declined ${formatSignedPercent(
           bookingChange
-        )} month over month.`
+        )} vs same days last month.`
       );
     }
 
@@ -297,7 +209,7 @@ export default function ExecutiveSummary() {
       );
     }
 
-    if (revenueChange < 0) {
+    if (revenueChange !== null && revenueChange < 0) {
       recommendations.push(
         "Review the departments responsible for the revenue decline and launch targeted promotions."
       );
@@ -313,17 +225,19 @@ export default function ExecutiveSummary() {
       );
     }
 
-    if (spaRevenue === 0) {
-      recommendations.push(
-        "Begin recording spa revenue so its contribution can be measured accurately."
-      );
-    } else if (
-      revenue > 0 &&
-      spaRevenue / revenue < 0.05
-    ) {
-      recommendations.push(
-        "Promote spa packages to checked-in guests to increase non-room revenue."
-      );
+    if (showSpa) {
+      if (spaRevenue === 0) {
+        recommendations.push(
+          "Begin recording spa revenue so its contribution can be measured accurately."
+        );
+      } else if (
+        revenue > 0 &&
+        spaRevenue / revenue < 0.05
+      ) {
+        recommendations.push(
+          "Promote spa packages to checked-in guests to increase non-room revenue."
+        );
+      }
     }
 
     return {
@@ -334,7 +248,6 @@ export default function ExecutiveSummary() {
       revPAR,
       revenueChange,
       bookingChange,
-      status,
       highlights: highlights.slice(0, 4),
       recommendations: recommendations.slice(0, 3),
     };
@@ -362,9 +275,10 @@ export default function ExecutiveSummary() {
   }
 
   const RevenueTrendIcon =
-    summary.revenueChange >= 0
-      ? ArrowUpRight
-      : ArrowDownRight;
+    summary.revenueChange !== null &&
+    summary.revenueChange < 0
+      ? ArrowDownRight
+      : ArrowUpRight;
 
   return (
     <section className="executive-summary-card">
@@ -382,10 +296,6 @@ export default function ExecutiveSummary() {
           </p>
         </div>
 
-        <div className="executive-summary-status">
-          <span>Overall Performance</span>
-          <strong>{summary.status}</strong>
-        </div>
       </div>
 
       <div className="executive-summary-stats">
@@ -402,12 +312,18 @@ export default function ExecutiveSummary() {
             </strong>
 
             <small>
-              <RevenueTrendIcon size={14} />
+              {summary.revenueChange === null ? (
+                formatSignedPercent(null)
+              ) : (
+                <>
+                  <RevenueTrendIcon size={14} />
 
-              {formatPercentage(
-                summary.revenueChange
-              )}{" "}
-              vs previous month
+                  {formatSignedPercent(
+                    summary.revenueChange
+                  )}{" "}
+                  vs same days last month
+                </>
+              )}
             </small>
           </div>
         </article>
@@ -443,10 +359,11 @@ export default function ExecutiveSummary() {
             </strong>
 
             <small>
-              {formatPercentage(
-                summary.bookingChange
-              )}{" "}
-              vs previous month
+              {summary.bookingChange === null
+                ? formatSignedPercent(null)
+                : `${formatSignedPercent(
+                    summary.bookingChange
+                  )} vs same days last month`}
             </small>
           </div>
         </article>
