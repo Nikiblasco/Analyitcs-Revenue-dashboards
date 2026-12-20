@@ -1,21 +1,10 @@
 import { useAnalytics } from "../context/AnalyticsContext";
+import { formatNaira, formatPercent } from "../lib/format";
 import LodgingRevenueTrend from "../components/lodging/LodgingRevenueTrend";
 import OccupancyAnalytics from "../components/lodging/OccupancyAnalytics";
 import RoomPerformance from "../components/lodging/RoomPerformance";
 import BookingTrends from "../components/lodging/BookingTrends";
 import RoomAnalytics from "../components/lodging/RoomAnalytics";
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
 
 export default function Lodging() {
   const { currentPeriod, isLoading, error } =

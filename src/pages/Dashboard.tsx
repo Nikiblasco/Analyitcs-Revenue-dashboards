@@ -9,24 +9,17 @@ import HeroOverview from "../components/HeroOverview";
 import ExecutiveSummary from "../components/ExecutiveSummary";
 import StatCard from "../components/StatCard";
 import { useAnalytics } from "../context/AnalyticsContext";
+import { formatNaira } from "../lib/format";
 import {
   BedDouble,
   CircleDollarSign,
   TrendingUp,
-  Users,
+  WalletCards,
 } from "lucide-react";
 
 function toNumber(value: unknown): number {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
-}
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 function DashboardContent() {
@@ -67,12 +60,10 @@ function DashboardContent() {
         ).toFixed(1)}%`
       : "Unavailable";
 
-  const guestsValue = isLoading
+  const averageRateValue = isLoading
     ? "Loading..."
     : analytics
-      ? toNumber(
-          analytics.uniqueGuests
-        ).toLocaleString("en-US")
+      ? formatNaira(toNumber(analytics.averageDailyRate))
       : "Unavailable";
 
   const periodLabel =
@@ -115,10 +106,10 @@ function DashboardContent() {
             />
 
             <StatCard
-              title="Guests"
-              value={guestsValue}
-              change="Unique named guests"
-              icon={Users}
+              title="Average rate per night"
+              value={averageRateValue}
+              change={periodLabel}
+              icon={WalletCards}
             />
           </div>
 

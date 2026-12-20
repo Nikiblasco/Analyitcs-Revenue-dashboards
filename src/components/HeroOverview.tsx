@@ -9,18 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAnalytics } from "../context/AnalyticsContext";
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
+import { formatNaira, formatPercent } from "../lib/format";
 
 function calculateChange(
   currentValue: number,

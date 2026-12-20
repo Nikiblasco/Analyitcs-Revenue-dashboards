@@ -14,6 +14,7 @@ import {
   useAnalytics,
   type AnalyticsData,
 } from "../context/AnalyticsContext";
+import { formatNaira } from "../lib/format";
 
 type BusinessInsight = {
   type: string;
@@ -26,14 +27,6 @@ function toNumber(value: unknown): number {
   const number = Number(value);
 
   return Number.isFinite(number) ? number : 0;
-}
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 function formatPercentage(value: number): string {

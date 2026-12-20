@@ -8,14 +8,7 @@ import {
 } from "lucide-react";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+import { formatNaira } from "../../lib/format";
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-US", {

@@ -15,6 +15,7 @@ import {
   useAnalytics,
   type AnalyticsData,
 } from "../context/AnalyticsContext";
+import { formatNaira } from "../lib/format";
 
 type Opportunity = {
   priority: string;
@@ -30,14 +31,6 @@ function toNumber(value: unknown): number {
   return Number.isFinite(number)
     ? number
     : 0;
-}
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 function getTotalRevenue(

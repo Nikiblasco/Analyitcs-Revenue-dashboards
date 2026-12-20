@@ -10,6 +10,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { useAnalytics } from "../context/AnalyticsContext";
+import { formatNaira } from "../lib/format";
 
 type RevenueSources = {
   lodging?: number;
@@ -43,14 +44,6 @@ type SummaryStatus =
 function toNumber(value: unknown): number {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
-}
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 function getTotalRevenue(data: AnalyticsData): number {

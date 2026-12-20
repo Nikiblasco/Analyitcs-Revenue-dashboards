@@ -32,6 +32,7 @@ import {
   YAxis,
 } from "recharts";
 import { useAnalytics } from "../context/AnalyticsContext";
+import { formatNaira, formatPercent } from "../lib/format";
 
 
 type DepartmentRow = {
@@ -41,14 +42,6 @@ type DepartmentRow = {
   previousRevenue: number;
   change: number | null;
 };
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 function formatCompactNaira(value: number): string {
   if (value >= 1_000_000) {
@@ -60,10 +53,6 @@ function formatCompactNaira(value: number): string {
   }
 
   return `₦${value.toFixed(0)}`;
-}
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
 }
 
 function calculateChange(
@@ -100,6 +89,7 @@ function escapeCsvValue(
 export default function Reports() {
 const {
   currentPeriod,
+  previousPeriod,
   reportPeriods,
   monthlyRevenue,
   monthlyLodgingRevenue,
@@ -128,12 +118,23 @@ const selectedPeriodIndex =
       selectedReportPeriod?.start,
   );
 
+/*
+ * Current month:
+ * Month-to-date vs the previous month's month-to-date (same as Bar and
+ * Kitchen). reportPeriods[1] is the FULL previous month, which would make
+ * the comparison unfair.
+ *
+ * Historical month:
+ * Full selected month vs full previous month.
+ */
 const comparisonPeriod =
-  selectedPeriodIndex >= 0
-    ? reportPeriods[
-        selectedPeriodIndex + 1
-      ] ?? null
-    : null;
+  selectedReportPeriod?.start === currentPeriod?.start
+    ? previousPeriod
+    : selectedPeriodIndex >= 0
+      ? reportPeriods[
+          selectedPeriodIndex + 1
+        ] ?? null
+      : null;
 
   const data = selectedReportPeriod?.data;
   const comparisonData = comparisonPeriod?.data;
@@ -209,7 +210,7 @@ const comparisonPeriod =
     previousTotalRevenue,
   );
 
-  const departmentRows =
+  const allDepartmentRows =
     useMemo<DepartmentRow[]>(
       () => [
         {
@@ -285,6 +286,21 @@ const comparisonPeriod =
         previousSpaRevenue,
       ],
     );
+
+  /*
+   * Spa is not connected to the server yet (spaRevenue is always 0), so its
+   * row is left out of the table, chart and CSV until it has real figures.
+   */
+  const departmentRows = useMemo(
+    () =>
+      allDepartmentRows.filter(
+        (department) =>
+          department.name !== "Spa" ||
+          department.revenue !== 0 ||
+          department.previousRevenue !== 0,
+      ),
+    [allDepartmentRows],
+  );
 
   const departmentChartData =
     departmentRows.map((department) => ({

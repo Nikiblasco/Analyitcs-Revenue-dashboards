@@ -7,10 +7,7 @@ import {
 } from "lucide-react";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
+import { formatPercent } from "../../lib/format";
 
 type TrendDirection =
   | "increase"

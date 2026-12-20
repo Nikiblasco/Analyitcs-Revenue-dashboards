@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
+import { formatNaira, formatPercent } from "../../lib/format";
 
 type RoomStat = {
   roomType: string;
@@ -51,18 +52,6 @@ type RoomStatsSummary = {
     yearlyBookings: number;
   } | null;
 };
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
 
 function getRoomIcon(roomType: string) {
   if (

@@ -18,25 +18,7 @@ import {
 } from "recharts";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatCompactNaira(
-  value: number,
-): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "NGN",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
+import { formatNaira, formatCompactNaira } from "../../lib/format";
 
 function formatPercentage(
   value: number,

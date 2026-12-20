@@ -1,6 +1,4 @@
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   Beer,
   CircleDollarSign,
   GlassWater,
@@ -21,81 +19,17 @@ import {
   YAxis,
 } from "recharts";
 
+import TrendBadge from "../components/TrendBadge";
 import { useAnalytics } from "../context/AnalyticsContext";
+import {
+  calculatePercentageChange,
+  formatCompactNaira,
+  formatNaira,
+  formatNumber,
+  formatPercent,
+} from "../lib/format";
 
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
-function formatCompactNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat("en-US").format(value);
-}
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
-
-function calculatePercentageChange(
-  currentValue: number,
-  previousValue: number,
-): number | null {
-  if (previousValue <= 0) {
-    return currentValue > 0 ? 100 : null;
-  }
-
-  return (
-    ((currentValue - previousValue) /
-      previousValue) *
-    100
-  );
-}
-
-type TrendBadgeProps = {
-  value: number | null;
-};
-
-function TrendBadge({ value }: TrendBadgeProps) {
-  if (value === null) {
-    return (
-      <span className="bar-trend bar-trend--neutral">
-        No comparison
-      </span>
-    );
-  }
-
-  const isPositive = value >= 0;
-
-  return (
-    <span
-      className={`bar-trend ${
-        isPositive
-          ? "bar-trend--positive"
-          : "bar-trend--negative"
-      }`}
-    >
-      {isPositive ? (
-        <ArrowUpRight size={14} />
-      ) : (
-        <ArrowDownRight size={14} />
-      )}
-
-      {Math.abs(value).toFixed(1)}%
-    </span>
-  );
-}
 export default function Bar() {
 const {
   currentPeriod,
@@ -443,7 +377,7 @@ const dailyChartData =
               <CircleDollarSign size={21} />
             </span>
 
-            <TrendBadge value={revenueChange} />
+            <TrendBadge value={revenueChange} variant="bar" />
           </div>
 
           <div className="bar-kpi-card__content">
@@ -470,7 +404,7 @@ const dailyChartData =
               <ReceiptText size={21} />
             </span>
 
-            <TrendBadge value={salesChange} />
+            <TrendBadge value={salesChange} variant="bar" />
           </div>
 
           <div className="bar-kpi-card__content">
@@ -490,7 +424,7 @@ const dailyChartData =
               <Beer size={21} />
             </span>
 
-            <TrendBadge value={drinksChange} />
+            <TrendBadge value={drinksChange} variant="bar" />
           </div>
 
           <div className="bar-kpi-card__content">
@@ -515,6 +449,7 @@ const dailyChartData =
 
             <TrendBadge
               value={averageSaleChange}
+              variant="bar"
             />
           </div>
 

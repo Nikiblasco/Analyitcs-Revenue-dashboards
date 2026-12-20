@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-import { LoginError } from "../api/auth";
+import { LoginError, logLoginDebug } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -8,6 +8,7 @@ export default function Login() {
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [remember, setRemember] = useState(true);
   const [isSubmitting, setIsSubmitting] =
     useState(false);
 
@@ -24,12 +25,15 @@ export default function Login() {
     setError("");
 
     try {
-      await login(password);
+      await login(password, remember);
     } catch (loginError) {
+      if (!(loginError instanceof LoginError)) {
+        logLoginDebug("Unexpected login error", loginError);
+      }
       setError(
         loginError instanceof LoginError
           ? loginError.message
-          : "Login failed. Please try again.",
+          : "Something went wrong while logging in. Please try again.",
       );
       setIsSubmitting(false);
     } finally {
@@ -74,6 +78,18 @@ export default function Login() {
             message ? "login-message" : undefined
           }
         />
+
+        <label className="login-label">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(event) =>
+              setRemember(event.target.checked)
+            }
+            disabled={isSubmitting}
+          />{" "}
+          Keep me signed in on this device
+        </label>
 
         {message && (
           <p

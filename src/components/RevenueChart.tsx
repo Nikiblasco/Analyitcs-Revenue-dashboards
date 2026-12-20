@@ -10,6 +10,7 @@ import {
 } from "recharts";
 
 import { useAnalytics } from "../context/AnalyticsContext";
+import { formatNaira } from "../lib/format";
 
 const MONTH_NAMES = [
   "Jan",
@@ -25,16 +26,6 @@ const MONTH_NAMES = [
   "Nov",
   "Dec",
 ];
-
-function formatNaira(
-  value: number
-): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 function formatAxisValue(
   value: number

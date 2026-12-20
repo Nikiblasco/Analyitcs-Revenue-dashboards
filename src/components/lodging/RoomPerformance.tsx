@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
+import { formatNaira } from "../../lib/format";
 
 type RoomTypeConfig = {
   roomType: string;
@@ -36,14 +37,6 @@ const roomTypes: RoomTypeConfig[] = [
     nightlyRate: 23000,
   },
 ];
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 function getPeriodDayCount(
   start?: string,

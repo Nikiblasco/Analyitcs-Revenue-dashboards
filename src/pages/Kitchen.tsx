@@ -1,6 +1,4 @@
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   Award,
   ChefHat,
   CircleDollarSign,
@@ -33,40 +31,19 @@ import {
   useState,
 } from "react";
 
+import TrendBadge from "../components/TrendBadge";
 import { useAnalytics } from "../context/AnalyticsContext";
+import {
+  calculatePercentageChange,
+  formatCompactNaira,
+  formatNaira,
+  formatNumber,
+  formatPercent,
+} from "../lib/format";
 
 /* =========================================================
    FORMATTING
 ========================================================= */
-
-function formatNaira(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatCompactNaira(
-  value: number,
-): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat(
-    "en-US",
-  ).format(value);
-}
-
-function formatPercent(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
 
 function formatChartDate(
   dateString: string,
@@ -83,63 +60,6 @@ function formatChartDate(
     month: "short",
     day: "numeric",
   });
-}
-
-/* =========================================================
-   COMPARISON
-========================================================= */
-
-function calculatePercentageChange(
-  currentValue: number,
-  previousValue: number,
-): number | null {
-  if (previousValue <= 0) {
-    return currentValue > 0
-      ? 100
-      : null;
-  }
-
-  return (
-    ((currentValue - previousValue) /
-      previousValue) *
-    100
-  );
-}
-
-type TrendBadgeProps = {
-  value: number | null;
-};
-
-function TrendBadge({
-  value,
-}: TrendBadgeProps) {
-  if (value === null) {
-    return (
-      <span className="kitchen-trend kitchen-trend--neutral">
-        No comparison
-      </span>
-    );
-  }
-
-  const isPositive = value >= 0;
-
-  return (
-    <span
-      className={`kitchen-trend ${
-        isPositive
-          ? "kitchen-trend--positive"
-          : "kitchen-trend--negative"
-      }`}
-    >
-      {isPositive ? (
-        <ArrowUpRight size={14} />
-      ) : (
-        <ArrowDownRight size={14} />
-      )}
-
-      {Math.abs(value).toFixed(1)}%
-    </span>
-  );
 }
 
 /* =========================================================
@@ -647,6 +567,7 @@ export default function Kitchen() {
             </span>
 
             <TrendBadge
+              variant="kitchen"
               value={revenueChange}
             />
           </div>
@@ -680,6 +601,7 @@ export default function Kitchen() {
             </span>
 
             <TrendBadge
+              variant="kitchen"
               value={salesChange}
             />
           </div>
@@ -707,6 +629,7 @@ export default function Kitchen() {
             </span>
 
             <TrendBadge
+              variant="kitchen"
               value={itemsChange}
             />
           </div>
@@ -736,6 +659,7 @@ export default function Kitchen() {
             </span>
 
             <TrendBadge
+              variant="kitchen"
               value={
                 averageSaleChange
               }
