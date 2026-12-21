@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 
 import AvatarMenu from "../components/shell/AvatarMenu";
 import DateRangePill from "../components/shell/DateRangePill";
@@ -6,12 +7,10 @@ import HeroCard from "../components/shell/HeroCard";
 import NavPills from "../components/shell/NavPills";
 import TabBar from "../components/shell/TabBar";
 import { useBreakpoint } from "../hooks/useBreakpoint";
-import { PERIOD_PAGES, type PageKey } from "../nav";
+import { PERIOD_PAGES, pageForPath } from "../nav";
 
 type DashboardLayoutProps = {
   children: ReactNode;
-  currentPage: PageKey;
-  onNavigate: (page: PageKey) => void;
 };
 
 function Brand() {
@@ -40,10 +39,10 @@ function Brand() {
  */
 export default function DashboardLayout({
   children,
-  currentPage,
-  onNavigate,
 }: DashboardLayoutProps) {
   const breakpoint = useBreakpoint();
+  const { pathname } = useLocation();
+  const currentPage = pageForPath(pathname);
 
   const showPeriod = PERIOD_PAGES.includes(currentPage);
   const isOverview = currentPage === "overview";
@@ -73,7 +72,7 @@ export default function DashboardLayout({
   if (hasRail) {
     header = (
       <header className="shell-bar">
-        <NavPills currentPage={currentPage} onNavigate={onNavigate} />
+        <NavPills />
         {end}
       </header>
     );
@@ -81,7 +80,7 @@ export default function DashboardLayout({
     header = (
       <header className="topbar">
         <Brand />
-        <NavPills currentPage={currentPage} onNavigate={onNavigate} />
+        <NavPills />
         {end}
       </header>
     );
@@ -96,10 +95,7 @@ export default function DashboardLayout({
         {isOverview && <HeroCard variant="banner" />}
 
         {breakpoint === "tablet" && (
-          <NavPills
-            currentPage={currentPage}
-            onNavigate={onNavigate}
-          />
+          <NavPills />
         )}
       </>
     );
@@ -126,7 +122,7 @@ export default function DashboardLayout({
       </div>
 
       {isPhone && (
-        <TabBar currentPage={currentPage} onNavigate={onNavigate} />
+        <TabBar />
       )}
     </div>
   );

@@ -915,3 +915,57 @@
   line-height: 1.2;
   text-align: center;
 }
+
+/* ---------- Install hint ---------- */
+
+.install-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--gap);
+  padding: 12px 8px 12px 14px;
+}
+
+.install-hint__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.install-hint__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.install-hint__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.install-hint__text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted-strong);
+}
+
+.install-hint__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+
+.install-hint__close:hover {
+  background: var(--sage-soft);
+}

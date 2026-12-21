@@ -1,44 +1,67 @@
-import { useState } from "react";
+import { useEffect, type ComponentType } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
+import OfflineCard from "./components/shell/OfflineCard";
+import { useAnalytics } from "./context/AnalyticsContext";
+import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import DashboardLayout from "./layout/DashboardLayout";
+import { PRIMARY_NAV, type PageKey } from "./nav";
+import Bar from "./pages/Bar";
 import Dashboard from "./pages/Dashboard";
 import Kitchen from "./pages/Kitchen";
-import Bar from "./pages/Bar"
 import Lodging from "./pages/Lodging";
 import Reports from "./pages/Reports";
 
-import type { PageKey } from "./nav";
+/* The page component of every route in nav.ts. */
+const PAGES: Record<PageKey, ComponentType> = {
+  overview: Dashboard,
+  lodging: Lodging,
+  bar: Bar,
+  kitchen: Kitchen,
+  reports: Reports,
+};
 
-export default function App() {
-  const [currentPage, setCurrentPage] =
-    useState<PageKey>("overview");
+/** Back to the top whenever the route changes. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
 
-  function renderPage() {
-    switch (currentPage) {
-      case "lodging":
-        return <Lodging />;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
-      case "bar":
-      return <Bar />;
+  return null;
+}
 
-      case "kitchen":
-        return <Kitchen />;
+function AppRoutes() {
+  const { currentPeriod, error, refreshAnalytics } = useAnalytics();
+  const isOnline = useOnlineStatus();
 
-      case "reports":
-        return <Reports />;
-
-      case "overview":
-      default:
-        return <Dashboard />;
-    }
+  // Opened offline with nothing loaded yet: a friendly card, no blank page.
+  if (!currentPeriod && error && !isOnline) {
+    return <OfflineCard onRetry={refreshAnalytics} />;
   }
 
   return (
-    <DashboardLayout
-      currentPage={currentPage}
-      onNavigate={setCurrentPage}
-    >
-      {renderPage()}
+    <Routes>
+      {PRIMARY_NAV.map((item) => {
+        const Page = PAGES[item.page];
+
+        return (
+          <Route key={item.page} path={item.path} element={<Page />} />
+        );
+      })}
+
+      {/* Unknown routes go to the Overview. */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <DashboardLayout>
+      <ScrollToTop />
+      <AppRoutes />
     </DashboardLayout>
   );
 }

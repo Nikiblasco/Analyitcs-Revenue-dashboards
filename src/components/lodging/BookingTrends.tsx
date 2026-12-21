@@ -7,8 +7,28 @@ import {
   ReceiptText,
 } from "lucide-react";
 
-import { useAnalytics } from "../../context/AnalyticsContext";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import { TOTAL_ROOMS } from "../../config";
+import {
+  useAnalytics,
+  type DailyRevenuePoint,
+} from "../../context/AnalyticsContext";
+import { formatDayMonth, formatShortDate, parseYmd } from "../../lib/dates";
 import { formatNaira } from "../../lib/format";
+import {
+  CHART_COLORS,
+  axisTick,
+  gridProps,
+} from "../page/chartTheme";
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -54,6 +74,146 @@ function getTrendDirection(
   }
 
   return "stable";
+}
+
+type NightsPoint = {
+  label: string;
+  /** "12 December" for the tooltip. */
+  longLabel: string;
+  roomNights: number;
+};
+
+/** Room-nights per day from the daily series. Dates are split, never parsed. */
+function toNightsPoints(
+  daily: DailyRevenuePoint[] | undefined,
+): NightsPoint[] {
+  if (!Array.isArray(daily)) {
+    return [];
+  }
+
+  const points: NightsPoint[] = [];
+
+  for (const day of daily) {
+    const ymd = parseYmd(day.date);
+
+    if (ymd) {
+      points.push({
+        label: formatShortDate(ymd),
+        longLabel: formatDayMonth(ymd),
+        roomNights: Number(day.roomNights) || 0,
+      });
+    }
+  }
+
+  return points;
+}
+
+type NightsTooltipProps = {
+  active?: boolean;
+  payload?: ReadonlyArray<{ payload?: NightsPoint }>;
+};
+
+function NightsTooltip({ active, payload }: NightsTooltipProps) {
+  const point = payload?.[0]?.payload;
+
+  if (!active || !point) {
+    return null;
+  }
+
+  return (
+    <div className="lodging-chart-tooltip" role="status">
+      <span>{point.longLabel}</span>
+      <strong>
+        {point.roomNights} of {TOTAL_ROOMS} rooms occupied
+      </strong>
+    </div>
+  );
+}
+
+/*
+ * Rooms occupied each night, as bars, from the existing daily series. The
+ * whole card is hidden when the API sent no daily series.
+ */
+function DailyRoomNights({
+  daily,
+}: {
+  daily: DailyRevenuePoint[] | undefined;
+}) {
+  const points = toNightsPoints(daily);
+
+  if (points.length === 0) {
+    return null;
+  }
+
+  const highest = points.reduce(
+    (max, point) => Math.max(max, point.roomNights),
+    0,
+  );
+
+  const top = Math.max(TOTAL_ROOMS, highest);
+
+  return (
+    <div className="booking-trends-chart-card">
+      <div className="booking-trends-chart-card__head">
+        <span>Daily booking trend</span>
+
+        <h3>Rooms occupied each night</h3>
+
+        <p>
+          Room-nights per day out of {TOTAL_ROOMS} rooms.
+        </p>
+      </div>
+
+      <div
+        className="booking-trends-chart"
+        role="img"
+        aria-label={`Bar chart of rooms occupied each night out of ${TOTAL_ROOMS}, ${points.length} days`}
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={points}
+            margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          >
+            <CartesianGrid vertical={false} {...gridProps} />
+
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              interval="preserveStartEnd"
+              minTickGap={18}
+              tickMargin={8}
+              tick={axisTick}
+            />
+
+            <YAxis
+              width={28}
+              tickLine={false}
+              axisLine={false}
+              allowDecimals={false}
+              domain={[0, top]}
+              tickCount={4}
+              tick={axisTick}
+            />
+
+            <Tooltip
+              content={<NightsTooltip />}
+              cursor={{ fill: "rgba(79, 122, 88, 0.08)" }}
+              isAnimationActive={false}
+            />
+
+            <Bar
+              dataKey="roomNights"
+              fill={CHART_COLORS.sage}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={22}
+              isAnimationActive={false}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
 }
 
 export default function BookingTrends() {
@@ -355,23 +515,7 @@ export default function BookingTrends() {
         </article>
       </div>
 
-      <div className="booking-trends-chart-placeholder">
-        <div>
-          <span>Daily booking trend</span>
-
-          <h3>
-            Daily booking data is not available
-            yet
-          </h3>
-
-          <p>
-            A daily bookings, check-ins and
-            check-outs chart can be added once
-            the backend returns aggregated
-            booking activity by date.
-          </p>
-        </div>
-      </div>
+      <DailyRoomNights daily={currentData?.dailyRevenue} />
     </section>
   );
 }

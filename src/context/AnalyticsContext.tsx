@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -276,8 +277,23 @@ type AnalyticsContextValue = {
   monthlyLodgingRevenue:
     MonthlyDepartmentRevenue[];
 
+  /**
+   * True only for the FIRST load (nothing on screen yet), including a retry
+   * after a failed first load. Later background refreshes never set it, so
+   * loaders and skeletons do not flash every 60 seconds.
+   */
   isLoading: boolean;
+  /** True while any request round is in flight (first load or refresh). */
+  isRefreshing: boolean;
+  /**
+   * Message of a failed load that left nothing to show. A failed background
+   * refresh never sets it: the old numbers stay on screen.
+   */
   error: string;
+  /** Time (ms since 1970) of the last fully successful load, or null. */
+  lastUpdated: number | null;
+  /** True when the latest background refresh failed (old numbers kept). */
+  refreshFailed: boolean;
 
   refreshAnalytics: () => void;
 };
@@ -655,6 +671,22 @@ export function AnalyticsProvider({
     setIsLoading,
   ] = useState(true);
 
+  const [isRefreshing, setIsRefreshing] =
+    useState(false);
+
+  const [lastUpdated, setLastUpdated] =
+    useState<number | null>(null);
+
+  const [refreshFailed, setRefreshFailed] =
+    useState(false);
+
+  /*
+   * True once one full load has succeeded. Decides whether a refresh is a
+   * "first load" (loader, blocking error) or a background refresh (keep the
+   * numbers on screen, no loader, no blocking error).
+   */
+  const hasLoadedRef = useRef(false);
+
   const [error, setError] =
     useState("");
 
@@ -679,8 +711,14 @@ export function AnalyticsProvider({
         return;
       }
 
-      setIsLoading(true);
-      setError("");
+      const isFirstLoad = !hasLoadedRef.current;
+
+      setIsRefreshing(true);
+
+      if (isFirstLoad) {
+        setIsLoading(true);
+        setError("");
+      }
 
       try {
         /*
@@ -771,18 +809,29 @@ export function AnalyticsProvider({
          * Do not replace an empty current month
          * with the previous month because zero
          * activity is still valid live data.
+         *
+         * First load: show these three right away.
+         * Later refreshes: commit them together with the
+         * yearly data below, so a refresh that fails
+         * half-way never leaves mixed old and new numbers.
          */
-        setCurrentPeriod(
-          requestedCurrentPeriod,
-        );
+        const commitComparisons = () => {
+          setCurrentPeriod(
+            requestedCurrentPeriod,
+          );
 
-        setPreviousPeriod(
-          requestedPreviousPeriod,
-        );
+          setPreviousPeriod(
+            requestedPreviousPeriod,
+          );
 
-        setOlderPeriod(
-          requestedOlderPeriod,
-        );
+          setOlderPeriod(
+            requestedOlderPeriod,
+          );
+        };
+
+        if (isFirstLoad) {
+          commitComparisons();
+        }
 
         /*
          * Build the yearly chart.
@@ -898,6 +947,13 @@ export function AnalyticsProvider({
         setMonthlyLodgingRevenue(
           lodgingRevenueByMonth,
         );
+
+        commitComparisons();
+
+        hasLoadedRef.current = true;
+        setError("");
+        setRefreshFailed(false);
+        setLastUpdated(Date.now());
       } catch (requestError) {
         if (
           requestError instanceof
@@ -922,16 +978,23 @@ export function AnalyticsProvider({
           requestError,
         );
 
-        setError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Unable to load analytics.",
-        );
+        if (hasLoadedRef.current) {
+          // Background refresh failed: keep the numbers, flag it, retry
+          // on the next tick.
+          setRefreshFailed(true);
+        } else {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Unable to load analytics.",
+          );
+        }
       } finally {
         if (
           !controller.signal.aborted
         ) {
           setIsLoading(false);
+          setIsRefreshing(false);
         }
       }
     }
@@ -943,16 +1006,70 @@ export function AnalyticsProvider({
     };
   }, [refreshKey, token, expireSession]);
 
+  /*
+   * Keeping the numbers fresh, without extra requests:
+   * - every 60 seconds while the page is visible;
+   * - paused while the page is hidden;
+   * - one refresh as soon as the page is visible again;
+   * - one refresh when the browser goes from offline to online.
+   * Each refresh makes exactly the same requests as before.
+   */
   useEffect(() => {
-    const refreshInterval =
-      window.setInterval(
-        refreshAnalytics,
-        60_000,
-      );
+    let timer: number | undefined;
+
+    const startTimer = () => {
+      if (timer === undefined) {
+        timer = window.setInterval(
+          refreshAnalytics,
+          60_000,
+        );
+      }
+    };
+
+    const stopTimer = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopTimer();
+        return;
+      }
+
+      refreshAnalytics();
+      stopTimer();
+      startTimer();
+    };
+
+    const onOnline = () => {
+      refreshAnalytics();
+    };
+
+    if (!document.hidden) {
+      startTimer();
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      onVisibilityChange,
+    );
+
+    window.addEventListener("online", onOnline);
 
     return () => {
-      window.clearInterval(
-        refreshInterval,
+      stopTimer();
+
+      document.removeEventListener(
+        "visibilitychange",
+        onVisibilityChange,
+      );
+
+      window.removeEventListener(
+        "online",
+        onOnline,
       );
     };
   }, [refreshAnalytics]);
@@ -967,7 +1084,10 @@ const value =
       monthlyRevenue,
       monthlyLodgingRevenue,
       isLoading,
+      isRefreshing,
       error,
+      lastUpdated,
+      refreshFailed,
       refreshAnalytics,
     }),
      [
@@ -978,7 +1098,10 @@ const value =
   monthlyRevenue,
   monthlyLodgingRevenue,
   isLoading,
+  isRefreshing,
   error,
+  lastUpdated,
+  refreshFailed,
   refreshAnalytics,
 ],
     );

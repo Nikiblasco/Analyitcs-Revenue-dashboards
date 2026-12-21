@@ -25,3 +25,11 @@ export const GREETING_NAME = "Mrs. Eguruanya";
  * days in the period x TOTAL_ROOMS.
  */
 export const TOTAL_ROOMS = 9;
+
+/**
+ * Occupancy target in percent (0-100), for the Lodging page's target card
+ * and "progress to target" bar. Null means no target has been set, and the
+ * page then shows no target line at all. Set a number here only when the
+ * hotel has an agreed target.
+ */
+export const OCCUPANCY_TARGET: number | null = null;

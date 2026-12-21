@@ -6,6 +6,7 @@ import {
   Target,
 } from "lucide-react";
 
+import { OCCUPANCY_TARGET } from "../../config";
 import { useAnalytics } from "../../context/AnalyticsContext";
 import { formatPercent } from "../../lib/format";
 
@@ -26,6 +27,18 @@ function getTrendDirection(
   }
 
   return "stable";
+}
+
+function trendHeadline(direction: TrendDirection): string {
+  if (direction === "increase") {
+    return "Occupancy is up.";
+  }
+
+  if (direction === "decrease") {
+    return "Occupancy is down.";
+  }
+
+  return "Occupancy is steady.";
 }
 
 export default function OccupancyAnalytics() {
@@ -56,10 +69,17 @@ export default function OccupancyAnalytics() {
   const trendDirection =
     getTrendDirection(occupancyChange);
 
-  const targetOccupancy = 75;
+  /*
+   * No target is invented: OCCUPANCY_TARGET (src/config.ts) is null until the
+   * hotel sets one. With no target there is no target card, no "above / below
+   * target" sentence and no progress bar.
+   */
+  const targetOccupancy = OCCUPANCY_TARGET;
 
   const targetDifference =
-    currentOccupancy - targetOccupancy;
+    targetOccupancy !== null
+      ? currentOccupancy - targetOccupancy
+      : 0;
 
   if (isLoading) {
     return (
@@ -130,8 +150,9 @@ export default function OccupancyAnalytics() {
           <h2>Occupancy Performance</h2>
 
           <p>
-            Room utilization compared with the
-            previous period and hotel target.
+            {targetOccupancy !== null
+              ? "Room utilization compared with the previous period and hotel target."
+              : "Room utilization compared with the previous period."}
           </p>
         </div>
 
@@ -144,7 +165,13 @@ export default function OccupancyAnalytics() {
           </span>
         </div>
 
-      <div className="occupancy-summary-grid">
+      <div
+        className={
+          targetOccupancy !== null
+            ? "occupancy-summary-grid"
+            : "occupancy-summary-grid occupancy-summary-grid--3"
+        }
+      >
         <article className="occupancy-summary-card">
           <div className="occupancy-summary-icon">
             <Gauge size={20} />
@@ -222,33 +249,35 @@ export default function OccupancyAnalytics() {
           </div>
         </article>
 
-        <article className="occupancy-summary-card">
-          <div className="occupancy-summary-icon">
-            <Target size={20} />
-          </div>
+        {targetOccupancy !== null && (
+          <article className="occupancy-summary-card">
+            <div className="occupancy-summary-icon">
+              <Target size={20} />
+            </div>
 
-          <div>
-            <span>Target occupancy</span>
+            <div>
+              <span>Target occupancy</span>
 
-            <strong>
-              {formatPercent(
-                targetOccupancy,
-              )}
-            </strong>
+              <strong>
+                {formatPercent(
+                  targetOccupancy,
+                )}
+              </strong>
 
-            <small>
-              {targetDifference >= 0
-                ? `${formatPercent(
-                    targetDifference,
-                  )} above target`
-                : `${formatPercent(
-                    Math.abs(
+              <small>
+                {targetDifference >= 0
+                  ? `${formatPercent(
                       targetDifference,
-                    ),
-                  )} below target`}
-            </small>
-          </div>
-        </article>
+                    )} above target`
+                  : `${formatPercent(
+                      Math.abs(
+                        targetDifference,
+                      ),
+                    )} below target`}
+              </small>
+            </div>
+          </article>
+        )}
       </div>
 
       <div className="occupancy-insight-card">
@@ -256,10 +285,11 @@ export default function OccupancyAnalytics() {
           <span>Occupancy insight</span>
 
           <h3>
-            {currentOccupancy >=
-            targetOccupancy
-              ? "Occupancy is above target."
-              : "Occupancy is below target."}
+            {targetOccupancy === null
+              ? trendHeadline(trendDirection)
+              : currentOccupancy >= targetOccupancy
+                ? "Occupancy is above target."
+                : "Occupancy is below target."}
           </h3>
 
           <p>
@@ -286,36 +316,38 @@ export default function OccupancyAnalytics() {
           </p>
         </div>
 
-        <div className="occupancy-progress-area">
-          <div className="occupancy-progress-header">
-            <span>Progress to target</span>
+        {targetOccupancy !== null && targetOccupancy > 0 && (
+          <div className="occupancy-progress-area">
+            <div className="occupancy-progress-header">
+              <span>Progress to target</span>
 
-            <strong>
-              {formatPercent(
-                Math.min(
-                  (currentOccupancy /
-                    targetOccupancy) *
+              <strong>
+                {formatPercent(
+                  Math.min(
+                    (currentOccupancy /
+                      targetOccupancy) *
+                      100,
                     100,
-                  100,
-                ),
-              )}
-            </strong>
-          </div>
+                  ),
+                )}
+              </strong>
+            </div>
 
-          <div className="occupancy-progress-track">
-            <div
-              className="occupancy-progress-fill"
-              style={{
-                width: `${Math.min(
-                  (currentOccupancy /
-                    targetOccupancy) *
+            <div className="occupancy-progress-track">
+              <div
+                className="occupancy-progress-fill"
+                style={{
+                  width: `${Math.min(
+                    (currentOccupancy /
+                      targetOccupancy) *
+                      100,
                     100,
-                  100,
-                )}%`,
-              }}
-            />
+                  )}%`,
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

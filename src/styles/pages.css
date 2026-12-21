@@ -221,6 +221,7 @@
     .booking-trends-summary-card,
     .booking-value-card,
     .booking-insight-card,
+    .booking-trends-chart-card,
     .lodging-revenue-chart-card,
     .lodging-loading-card,
     .lodging-loading-chart,
@@ -463,6 +464,13 @@
   .room-performance-overview-grid,
   .booking-trends-summary-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Without an occupancy target there are three cards, not four. */
+@media (min-width: 700px) {
+  .occupancy-summary-grid.occupancy-summary-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1097,14 +1105,13 @@
   }
 }
 
-.booking-trends-chart-placeholder {
-  padding: 22px 18px;
-  border: 1px dashed var(--card-border);
-  border-radius: var(--radius-card);
-  background: transparent;
+.booking-trends-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.booking-trends-chart-placeholder span {
+.booking-trends-chart-card__head span {
   display: block;
   margin-bottom: 4px;
   font-size: 11px;
@@ -1114,18 +1121,22 @@
   color: var(--sage-text);
 }
 
-.booking-trends-chart-placeholder h3 {
+.booking-trends-chart-card__head h3 {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
 }
 
-.booking-trends-chart-placeholder p {
-  margin-top: 6px;
-  max-width: 62ch;
+.booking-trends-chart-card__head p {
+  margin-top: 4px;
   font-size: 13.5px;
-  line-height: 1.5;
   color: var(--muted-strong);
+}
+
+.booking-trends-chart {
+  width: 100%;
+  height: 240px;
+  min-height: 200px;
 }
 
 /* Lodging loading and error states */

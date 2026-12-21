@@ -104,6 +104,7 @@ const {
   monthlyRevenue,
   monthlyLodgingRevenue,
   isLoading,
+  isRefreshing,
   error,
   refreshAnalytics,
 } = useAnalytics();
@@ -517,7 +518,11 @@ const comparisonPeriod =
           className="pg-btn"
           onClick={refreshAnalytics}
         >
-          <RefreshCw size={16} aria-hidden="true" />
+          <RefreshCw
+            size={16}
+            aria-hidden="true"
+            className={isRefreshing ? "is-spinning" : ""}
+          />
           Refresh
         </button>
 

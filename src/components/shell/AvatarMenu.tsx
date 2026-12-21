@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { GREETING_NAME } from "../../config";
 import { useAnalytics } from "../../context/AnalyticsContext";
 import { useAuth } from "../../context/AuthContext";
+import { useMinuteTick } from "../../hooks/useMinuteTick";
 import { latestRecordDate } from "../../lib/overview";
 
 /** "Mrs. Eguruanya" -> "E" (first letter of the last word). */
@@ -14,14 +15,34 @@ function getInitial(name: string): string {
   return last.charAt(0).toUpperCase() || "?";
 }
 
+/** "Updated just now" / "Updated 3 min ago" / "Updated 2 hr ago". */
+function describeAge(lastUpdated: number, now: Date): string {
+  const minutes = Math.max(
+    0,
+    Math.floor((now.getTime() - lastUpdated) / 60_000),
+  );
+
+  if (minutes < 1) {
+    return "Updated just now";
+  }
+
+  if (minutes < 60) {
+    return `Updated ${minutes} min ago`;
+  }
+
+  return `Updated ${Math.floor(minutes / 60)} hr ago`;
+}
+
 /*
- * Avatar menu: who is signed in, how fresh the records are, and Log out.
+ * Avatar menu: who is signed in, how fresh the records are, when the numbers
+ * were last refreshed, and Log out.
  * The "Records up to date through" line comes from the latest day in the
  * daily series with revenue; it is hidden when there is no daily series.
  */
 export default function AvatarMenu() {
   const { logout } = useAuth();
-  const { currentPeriod } = useAnalytics();
+  const { currentPeriod, lastUpdated, refreshFailed } = useAnalytics();
+  const now = useMinuteTick();
   const [open, setOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,6 +101,14 @@ export default function AvatarMenu() {
             {updatedThrough && (
               <p className="avatar-who__note">
                 Records up to date through {updatedThrough}
+              </p>
+            )}
+
+            {(refreshFailed || lastUpdated !== null) && (
+              <p className="avatar-who__note" role="status">
+                {refreshFailed
+                  ? "Couldn't refresh, retrying"
+                  : describeAge(lastUpdated as number, now)}
               </p>
             )}
           </div>

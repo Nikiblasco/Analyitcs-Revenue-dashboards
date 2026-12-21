@@ -49,6 +49,7 @@ const {
   previousPeriod,
   reportPeriods,
   isLoading,
+  isRefreshing,
   error,
   refreshAnalytics,
 } = useAnalytics();
@@ -283,7 +284,7 @@ const dailyChartData =
           <RefreshCw
             size={16}
             aria-hidden="true"
-            className={isLoading ? "is-spinning" : ""}
+            className={isRefreshing ? "is-spinning" : ""}
           />
           Refresh
         </button>

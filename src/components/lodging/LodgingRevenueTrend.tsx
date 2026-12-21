@@ -19,6 +19,7 @@ import {
 
 import { useAnalytics } from "../../context/AnalyticsContext";
 import { periodDayCount } from "../../lib/dates";
+import { getLagosToday } from "../../lib/greeting";
 import { formatNaira, formatCompactNaira } from "../../lib/format";
 import {
   sinceLabel,
@@ -146,14 +147,15 @@ export default function LodgingRevenueTrend() {
       ? currentLodgingRevenue / periodDays
       : 0;
 
-  const currentYear = new Date().getFullYear();
+  /*
+   * "This year" and "this month" are the Africa/Lagos calendar date (the same
+   * helper the Overview uses), never the device clock.
+   */
+  const lagosToday = getLagosToday();
 
-  const currentMonthIndex =
-    currentPeriod?.start
-      ? new Date(
-          `${currentPeriod.start}T00:00:00`,
-        ).getMonth()
-      : new Date().getMonth();
+  const currentYear = lagosToday.year;
+
+  const currentMonthIndex = lagosToday.month - 1;
 
   /*
    * Same monthly lodging figures the chart below plots, summed by the shared

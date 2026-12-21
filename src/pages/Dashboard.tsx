@@ -10,6 +10,7 @@ import FoodDrinkCard, {
   KitchenFavourites,
   TopRoomTypes,
 } from "../components/overview/FoodDrinkCard";
+import InstallHint from "../components/shell/InstallHint";
 import LatestRecords from "../components/overview/LatestRecords";
 import OverviewMessage from "../components/overview/OverviewMessage";
 import OverviewSkeleton from "../components/overview/OverviewSkeleton";
@@ -167,6 +168,8 @@ export default function Dashboard() {
   return (
     <div className={intro ? "ov ov--intro" : "ov"}>
       <h1 className="sr-only">Overview</h1>
+
+      <InstallHint />
 
       {state.staleError && (
         <div className="ov-banner" role="status">

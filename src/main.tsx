@@ -1,8 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { HashRouter } from "react-router-dom";
 
 import AuthGate from "./AuthGate";
 import { AuthProvider } from "./context/AuthContext";
+import { registerPwa } from "./pwa";
 
 // Order matters: tokens first, then fonts, then the rest.
 import "./styles/tokens.css";
@@ -19,7 +21,11 @@ createRoot(
 ).render(
   <StrictMode>
     <AuthProvider>
-      <AuthGate />
+      <HashRouter>
+        <AuthGate />
+      </HashRouter>
     </AuthProvider>
   </StrictMode>
 );
+
+registerPwa();
