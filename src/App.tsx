@@ -7,7 +7,7 @@ import Bar from "./pages/Bar"
 import Lodging from "./pages/Lodging";
 import Reports from "./pages/Reports";
 
-import type { PageKey } from "./components/Sidebar";
+import type { PageKey } from "./nav";
 
 function ComingSoon({ title }: { title: string }) {
   return (

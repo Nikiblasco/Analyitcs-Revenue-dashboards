@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { ANALYTICS_API_URL } from "../config";
+import { getLagosToday } from "../lib/greeting";
 import { useAuth } from "./AuthContext";
 
 /** Thrown when the API rejects the token (HTTP 401). */
@@ -198,6 +199,23 @@ export type BarAnalytics = {
   busiestSalesDay: BarDailyPerformance | null;
 };
 
+/**
+ * One entry per calendar day of the period (empty days included).
+ * Optional: older API versions do not send it.
+ */
+export type DailyRevenuePoint = {
+  /** YYYY-MM-DD */
+  date: string;
+  lodgingRevenue: number;
+  kitchenRevenue: number;
+  barRevenue: number;
+  totalRevenue: number;
+  roomNights: number;
+  /** percent, 0-100 */
+  occupancyRate: number;
+  averageDailyRate: number;
+};
+
 export type AnalyticsData = {
   period?: {
     start: string;
@@ -225,6 +243,8 @@ export type AnalyticsData = {
 
   roomStats?: RoomStat[];
   roomStatsSummary?: RoomStatsSummary;
+
+  dailyRevenue?: DailyRevenuePoint[];
 };
 
 export type AnalyticsPeriod = {
@@ -663,7 +683,19 @@ export function AnalyticsProvider({
       setError("");
 
       try {
-        const today = new Date();
+        /*
+         * "Today" is the Africa/Lagos calendar date, not the device
+         * clock, so the month-to-date range is the same everywhere.
+         * Built as a local Date at midnight so the existing month
+         * arithmetic below keeps working unchanged.
+         */
+        const lagosToday = getLagosToday();
+
+        const today = new Date(
+          lagosToday.year,
+          lagosToday.month - 1,
+          lagosToday.day,
+        );
 
         const currentYear =
           today.getFullYear();

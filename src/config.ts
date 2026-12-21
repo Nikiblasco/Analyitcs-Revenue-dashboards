@@ -19,3 +19,9 @@ export const ADMIN_TOKEN_URL: string = new URL(
  * Leave empty to show just "Good evening."
  */
 export const GREETING_NAME = "Mrs. Eguruanya";
+
+/**
+ * Number of rooms at the hotel. Room-nights available in a period =
+ * days in the period x TOTAL_ROOMS.
+ */
+export const TOTAL_ROOMS = 9;

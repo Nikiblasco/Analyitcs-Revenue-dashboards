@@ -1,0 +1,580 @@
+/*
+ * App shell: header, hero card / photo rail, navigation.
+ *
+ * Breakpoints (same numbers as hooks/useBreakpoint.ts):
+ *   phone   under 700px
+ *   tablet  700px - 1099px
+ *   desktop 1100px and up
+ */
+
+/* ---------- Small utilities ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--card);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Visible sage focus ring on everything that can be focused. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: 2px;
+}
+
+#content:focus {
+  outline: none;
+}
+
+/* ---------- Shell ---------- */
+
+.shell {
+  width: 100%;
+  max-width: var(--page-max);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    0
+    max(16px, env(safe-area-inset-left));
+}
+
+.shell-main {
+  min-width: 0;
+}
+
+.shell--phone .shell-main {
+  /* Room for the floating tab bar. */
+  padding-bottom: calc(
+    var(--tabbar-height) + 28px + env(safe-area-inset-bottom)
+  );
+}
+
+.shell--tablet {
+  padding-right: max(24px, env(safe-area-inset-right));
+  padding-left: max(24px, env(safe-area-inset-left));
+}
+
+.shell--tablet .shell-main {
+  padding-bottom: 40px;
+}
+
+.shell--desktop {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+  padding: 20px 28px 36px;
+}
+
+.shell-rail {
+  position: sticky;
+  top: 20px;
+  height: calc(100vh - 40px);
+  height: calc(100dvh - 40px);
+  min-height: 520px;
+}
+
+/* ---------- Header ---------- */
+
+.shell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 14px;
+}
+
+.shell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 22px;
+}
+
+.shell-bar__end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.brand__sub {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--muted-strong);
+}
+
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.date-pill svg {
+  color: var(--sage-text);
+  flex: none;
+}
+
+@media (max-width: 699px) {
+  .date-pill {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .date-pill__year {
+    display: none;
+  }
+}
+
+/* ---------- Avatar and its menu ---------- */
+
+.avatar-menu {
+  position: relative;
+}
+
+.avatar-button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: var(--sage);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 14px 34px rgba(70, 60, 30, 0.18);
+}
+
+.avatar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.avatar-item:hover {
+  background: var(--sage-soft);
+}
+
+.avatar-item svg {
+  color: var(--sage-text);
+}
+
+/* ---------- Pill navigation (tablet, desktop) ---------- */
+
+.nav-pills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.shell--tablet .nav-pills {
+  margin-bottom: 18px;
+}
+
+.nav-pill {
+  min-height: var(--tap);
+  padding: 0 20px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nav-pill:hover {
+  background: var(--sage-soft);
+}
+
+.nav-pill.is-active {
+  border-color: var(--sage);
+  background: var(--sage);
+  color: #fff;
+}
+
+/* ---------- Phone tab bar ---------- */
+
+.tab-bar {
+  position: fixed;
+  z-index: 50;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 12px 30px rgba(70, 60, 30, 0.18);
+}
+
+.tab-bar ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tab.is-active {
+  background: var(--sage);
+  color: #fff;
+}
+
+/* ---------- Hero card (photo + greeting) ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-hero);
+  /* Shown when a photo is missing or still loading. */
+  background: linear-gradient(160deg, #7ea587 0%, #4f7a58 55%, #35583d 100%);
+  color: #fff;
+}
+
+.hero--banner {
+  min-height: 300px;
+  margin-bottom: 16px;
+}
+
+.shell--tablet .hero--banner {
+  min-height: 280px;
+  margin-bottom: 20px;
+}
+
+.hero--rail {
+  height: 100%;
+}
+
+.hotel-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.hotel-photo__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.hotel-photo__img.is-previous {
+  z-index: 0;
+}
+
+.hotel-photo__img:not(.is-previous) {
+  z-index: 1;
+}
+
+.hotel-photo__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    to top,
+    rgba(16, 24, 14, 0.84) 0%,
+    rgba(16, 24, 14, 0.5) 38%,
+    rgba(16, 24, 14, 0.08) 72%
+  );
+}
+
+.hero__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 24px;
+  width: 100%;
+  padding: 22px;
+}
+
+.hero--rail .hero__body {
+  justify-content: space-between;
+  padding: 28px;
+}
+
+.hero__logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+.hero__greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero__lead {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero__name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.hero--rail .hero__name {
+  font-size: 34px;
+}
+
+.hero__line {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.hero__box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  background: rgba(16, 24, 14, 0.5);
+}
+
+.hero__box-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero__box-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.hero__box-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.hero .skeleton {
+  display: block;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.hero__line.skeleton {
+  width: 230px;
+  max-width: 80%;
+  height: 16px;
+}
+
+.hero__box.skeleton {
+  height: 84px;
+  border: 0;
+}
+
+/* Small pill label, e.g. "Full house". */
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.hero .tag,
+.chart-tip .tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* ---------- Text defaults inside the redesigned areas ---------- */
+
+/*
+ * Beats the old global p { color; margin-top } in index.css (same
+ * specificity, but this file loads later) without getting in the way of
+ * the component classes below.
+ */
+:where(.shell, .hero, .ov) p,
+:where(.shell, .hero, .ov) h1,
+:where(.shell, .hero, .ov) h2,
+:where(.shell, .hero, .ov) h3 {
+  margin: 0;
+  color: inherit;
+}
+
+:where(.shell, .hero, .ov) ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Motion (progressive enhancement) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hotel-photo__img {
+    transform-origin: 50% 60%;
+    animation: hero-zoom 30s ease-in-out infinite alternate;
+  }
+
+  .hotel-photo__img.is-fading-in {
+    animation:
+      hero-zoom 30s ease-in-out infinite alternate,
+      hero-fade 600ms ease both;
+  }
+
+  .hotel-photo[data-paused="true"] .hotel-photo__img {
+    animation-play-state: paused;
+  }
+
+  .nav-pill,
+  .tab,
+  .avatar-button {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .avatar-popover {
+    animation: pop-in 160ms ease both;
+  }
+
+  @keyframes hero-zoom {
+    from {
+      transform: scale(1);
+    }
+
+    to {
+      transform: scale(1.07);
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

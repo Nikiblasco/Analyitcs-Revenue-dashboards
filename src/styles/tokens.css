@@ -1,0 +1,67 @@
+/*
+ * Design tokens: "Ivory & Sage".
+ * Imported first in main.tsx so every other stylesheet can use them.
+ */
+
+:root {
+  /* ---- Surfaces and ink ---- */
+  --bg: #f1ece0;
+  --card: #fbf9f4;
+  --card-border: #e4ddcc;
+  --track: #ece6d6;
+  --ink: #23291f;
+  --muted: #7b8271;
+
+  /* ---- Accents ---- */
+  --sage: #4f7a58;
+  --sage-soft: #eef2e8;
+  --terra: #c9694a;
+  --warn: #a8741a;
+  --danger: #b9402f;
+
+  /*
+   * Text-safe variants (>= 4.5:1 on --bg and --card).
+   * --muted, --sage, --terra and --warn are fine for fills, lines and
+   * large figures, but too light for small text. Use these for small text.
+   */
+  --muted-strong: #5b6252;
+  --sage-text: #3d6a47;
+  --terra-text: #a8492f;
+  --warn-text: #8a5f10;
+
+  /* ---- Shape and depth ---- */
+  --radius-card: 22px;
+  --radius-hero: 26px;
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 8px 20px rgba(70, 60, 30, 0.06);
+
+  /* ---- Type ---- */
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body:
+    "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Layout ---- */
+  --rail-width: 340px;
+  --page-max: 1320px;
+  --gap: 16px;
+  --tabbar-height: 64px;
+  --tap: 44px;
+
+  /*
+   * Legacy names used by pages that have not been redesigned yet
+   * (Login, Lodging, Bar, Kitchen, Reports). They now point at the light
+   * values. Remove them page by page in R2.
+   */
+  --panel: var(--card);
+  --panel-light: var(--sage-soft);
+  --text: var(--ink);
+  --text-muted: var(--muted-strong);
+  --border: var(--card-border);
+  --accent: var(--sage);
+
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  color-scheme: light;
+}
