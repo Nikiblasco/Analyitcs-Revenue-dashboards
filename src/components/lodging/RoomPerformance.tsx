@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
+import { periodDayCount } from "../../lib/dates";
 import { formatNaira } from "../../lib/format";
 
 type RoomTypeConfig = {
@@ -38,37 +39,6 @@ const roomTypes: RoomTypeConfig[] = [
   },
 ];
 
-function getPeriodDayCount(
-  start?: string,
-  end?: string,
-): number {
-  if (!start || !end) {
-    return 0;
-  }
-
-  const startDate = new Date(
-    `${start}T00:00:00`,
-  );
-
-  const endDate = new Date(
-    `${end}T00:00:00`,
-  );
-
-  const difference =
-    endDate.getTime() -
-    startDate.getTime();
-
-  if (!Number.isFinite(difference)) {
-    return 0;
-  }
-
-  return (
-    Math.floor(
-      difference / (1000 * 60 * 60 * 24),
-    ) + 1
-  );
-}
-
 export default function RoomPerformance() {
   const {
     currentPeriod,
@@ -76,7 +46,7 @@ export default function RoomPerformance() {
     error,
   } = useAnalytics();
 
-  const periodDays = getPeriodDayCount(
+  const periodDays = periodDayCount(
     currentPeriod?.start,
     currentPeriod?.end,
   );
@@ -129,6 +99,9 @@ export default function RoomPerformance() {
               information…
             </p>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <BedDouble size={19} />
+          </span>
         </div>
       </section>
     );
@@ -145,6 +118,9 @@ export default function RoomPerformance() {
 
             <h2>Room Performance</h2>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <BedDouble size={19} />
+          </span>
         </div>
 
         <div className="room-performance-error">
@@ -180,7 +156,10 @@ export default function RoomPerformance() {
 
           <span>{totalRooms} rooms</span>
         </div>
-      </div>
+      <span className="icon-bubble" aria-hidden="true">
+            <BedDouble size={19} />
+          </span>
+        </div>
 
       <div className="room-performance-overview-grid">
         <article className="room-performance-overview-card">

@@ -84,11 +84,26 @@
 }
 
 .shell--desktop {
+  padding: 20px 28px 40px;
+}
+
+/* Overview on desktop: photo rail + content. */
+.shell--rail {
   display: grid;
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
   column-gap: 28px;
   align-items: start;
-  padding: 20px 28px 36px;
+  padding-bottom: 36px;
+}
+
+/*
+ * Every other page on tablet and desktop: compact top bar, content
+ * centred at about 1200px with 28px on the sides.
+ */
+.shell--topbar {
+  max-width: calc(1200px + 56px);
+  padding-right: max(28px, env(safe-area-inset-right));
+  padding-left: max(28px, env(safe-area-inset-left));
 }
 
 .shell-rail {
@@ -121,6 +136,46 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 4px 0 22px;
+}
+
+.topbar .nav-pills {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.topbar .nav-pills ul {
+  justify-content: center;
+}
+
+.topbar .nav-pill {
+  padding: 0 16px;
+  font-size: 14.5px;
+}
+
+@media (max-width: 1099px) {
+  .topbar .shell-bar__end {
+    margin-left: auto;
+  }
+
+  .topbar .nav-pills {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .topbar .nav-pills ul {
+    justify-content: flex-start;
+  }
 }
 
 .brand {
@@ -577,4 +632,27 @@
       transform: translateY(-4px);
     }
   }
+}
+
+/* ---------- Avatar menu: who and how fresh ---------- */
+
+.avatar-who {
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--card-border);
+  margin-bottom: 4px;
+}
+
+.avatar-who__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.avatar-who__note {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted-strong);
 }

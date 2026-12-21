@@ -10,6 +10,7 @@ import FoodDrinkCard, {
   KitchenFavourites,
   TopRoomTypes,
 } from "../components/overview/FoodDrinkCard";
+import LatestRecords from "../components/overview/LatestRecords";
 import OverviewMessage from "../components/overview/OverviewMessage";
 import OverviewSkeleton from "../components/overview/OverviewSkeleton";
 import RevenueCard from "../components/overview/RevenueCard";
@@ -70,6 +71,7 @@ export default function Dashboard() {
   }, [hasModel]);
 
   const { model } = state;
+  const hasLatest = (model?.latestRecords.length ?? 0) > 0;
   const isDesktop = breakpoint === "desktop";
 
   let content: ReactNode;
@@ -115,9 +117,15 @@ export default function Dashboard() {
           <KitchenFavourites model={model} />
         </Slot>
 
-        <Slot area="bar" n={6}>
+        <Slot area={hasLatest ? "bar-half" : "bar"} n={6}>
           <BarBestSellers model={model} />
         </Slot>
+
+        {hasLatest && (
+          <Slot area="latest" n={7}>
+            <LatestRecords model={model} />
+          </Slot>
+        )}
       </div>
     );
   } else {
@@ -143,9 +151,15 @@ export default function Dashboard() {
           <FoodDrinkCard model={model} nestKitchen />
         </Slot>
 
-        <Slot area="bar" n={5}>
+        <Slot area={hasLatest ? "bar-half" : "bar"} n={5}>
           <BarBestSellers model={model} />
         </Slot>
+
+        {hasLatest && (
+          <Slot area="latest" n={6}>
+            <LatestRecords model={model} />
+          </Slot>
+        )}
       </div>
     );
   }

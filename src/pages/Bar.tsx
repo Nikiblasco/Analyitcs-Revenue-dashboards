@@ -19,6 +19,19 @@ import {
   YAxis,
 } from "recharts";
 
+import RankingDonut from "../components/page/RankingDonut";
+import YearToDateCard from "../components/page/YearToDateCard";
+import { useYearToDate } from "../components/page/useYearToDate";
+import PageHeader from "../components/page/PageHeader";
+import PageSkeleton from "../components/page/PageSkeleton";
+import PeriodSelect from "../components/page/PeriodSelect";
+import {
+  CHART_COLORS,
+  activeDot,
+  axisTick,
+  gridProps,
+  inkTooltip,
+} from "../components/page/chartTheme";
 import TrendBadge from "../components/TrendBadge";
 import { useAnalytics } from "../context/AnalyticsContext";
 import {
@@ -85,6 +98,17 @@ const barAnalytics =
   currentData?.barAnalytics;
   const drinkStats =
   barAnalytics?.drinkStats ?? [];
+
+  const donutItems = (
+    drinkStats.length > 0
+      ? drinkStats
+      : barAnalytics?.topRevenueDrinks ?? []
+  ).map((drink) => ({
+    name: drink.drinkName,
+    value: drink.revenue,
+  }));
+
+  const yearToDate = useYearToDate();
 
 const highestRevenueDrink =
   barAnalytics?.highestRevenueDrink ?? null;
@@ -196,26 +220,11 @@ const dailyChartData =
 
   if (isLoading && !currentPeriod) {
     return (
-      <main className="bar-page">
-        <section className="bar-loading">
-          <div className="bar-loading__spinner">
-            <RefreshCw size={26} />
-          </div>
-
-          <div>
-            <p className="bar-eyebrow">
-              Bar analytics
-            </p>
-
-            <h1>Preparing Bar insights</h1>
-
-            <p>
-              Loading drink sales and Bar
-              performance data.
-            </p>
-          </div>
-        </section>
-      </main>
+      <PageSkeleton
+        pageClass="bar-page"
+        title="Bar Analytics"
+        description="Loading drink sales and Bar performance data."
+      />
     );
   }
 
@@ -250,106 +259,35 @@ const dailyChartData =
 
   return (
     <main className="bar-page">
-      <section className="bar-hero">
-        <div className="bar-hero__glow" />
-
-        <div className="bar-hero__content">
-          <div className="bar-hero__copy">
-            <div className="bar-hero__label">
-              <span className="bar-hero__label-icon">
-                <Wine size={16} />
-              </span>
-
-              Premium Bar intelligence
-            </div>
-
-            <h1>
-              Bar
-              <span> Analytics</span>
-            </h1>
-
-            <p>
-              Track drink revenue, recorded sales,
-              quantities sold and Bar performance
-              from one live dashboard.
-            </p>
-          </div>
-
-          <div className="bar-hero__actions">
-            <div className="bar-period">
-  <span>Reporting period</span>
-
-  <select
-    value={
-      selectedPeriod?.start ?? ""
-    }
-    onChange={(event) =>
-      setSelectedPeriodStart(
-        event.target.value,
-      )
-    }
-    aria-label="Select Bar reporting period"
-  >
-    {reportPeriods.map((period) => (
-      <option
-        key={period.start}
-        value={period.start}
+      <PageHeader
+        title="Bar Analytics"
+        description="Track drink revenue, recorded sales, quantities sold and Bar performance from one live dashboard."
+        period={selectedPeriod?.label}
       >
-        {period.label}
-      </option>
-    ))}
-  </select>
-</div>
-            
-          
+        <PeriodSelect
+          value={selectedPeriod?.start ?? ""}
+          onChange={setSelectedPeriodStart}
+          options={reportPeriods.map((period) => ({
+            value: period.start,
+            label: period.label,
+          }))}
+          ariaLabel="Select Bar reporting period"
+        />
 
-            <button
-              type="button"
-              className="bar-refresh-button"
-              onClick={refreshAnalytics}
-              aria-label="Refresh Bar analytics"
-            >
-              <RefreshCw
-                size={18}
-                className={
-                  isLoading
-                    ? "bar-refresh-button__icon--loading"
-                    : ""
-                }
-              />
-
-              Refresh
-            </button>
-          </div>
-        </div>
-
-        <div className="bar-hero__summary">
-          <div>
-            <span>Bar contribution</span>
-
-            <strong>
-              {formatPercent(barContribution)}
-            </strong>
-          </div>
-
-          <div className="bar-hero__progress">
-            <span
-              style={{
-                width: `${Math.min(
-                  barContribution,
-                  100,
-                )}%`,
-              }}
-            />
-          </div>
-
-          <p>
-            {formatCompactNaira(barRevenue)} of{" "}
-            {formatCompactNaira(hotelRevenue)} total
-            hotel revenue
-          </p>
-        </div>
-      </section>
+        <button
+          type="button"
+          className="pg-btn"
+          onClick={refreshAnalytics}
+          aria-label="Refresh Bar analytics"
+        >
+          <RefreshCw
+            size={16}
+            aria-hidden="true"
+            className={isLoading ? "is-spinning" : ""}
+          />
+          Refresh
+        </button>
+      </PageHeader>
 
       {error && (
         <section className="bar-inline-alert">
@@ -391,10 +329,6 @@ const dailyChartData =
               {formatNaira(barRevenue)} recorded
               this period
             </span>
-          </div>
-
-          <div className="bar-kpi-card__decoration">
-            <TrendingUp size={90} />
           </div>
         </article>
 
@@ -467,6 +401,37 @@ const dailyChartData =
             </span>
           </div>
         </article>
+      </section>
+
+      <YearToDateCard
+        ytd={yearToDate}
+        main={{
+          label: "Bar revenue, year to date",
+          figure: yearToDate?.bar ?? null,
+        }}
+      />
+
+      <section
+        className="contribution"
+        aria-label="Bar contribution to hotel revenue"
+      >
+        <div className="contribution__head">
+          <span>Bar contribution</span>
+          <strong>{formatPercent(barContribution)}</strong>
+        </div>
+
+        <div className="contribution__bar" aria-hidden="true">
+          <span
+            style={{
+              width: `${Math.min(barContribution, 100)}%`,
+            }}
+          />
+        </div>
+
+        <p>
+          {formatCompactNaira(barRevenue)} of{" "}
+          {formatCompactNaira(hotelRevenue)} total hotel revenue
+        </p>
       </section>
 
       <section className="bar-overview-grid">
@@ -757,6 +722,35 @@ const dailyChartData =
   )}
 </section>
 
+{donutItems.length > 0 && (
+  <section className="bar-drink-ranking">
+    <div className="bar-section-heading">
+      <div>
+        <p className="bar-eyebrow">Revenue ranking</p>
+
+        <h2>Revenue by drink</h2>
+
+        <p>
+          The top 6 drinks by revenue; every other drink is
+          grouped as Other.
+        </p>
+      </div>
+
+      <span className="icon-bubble" aria-hidden="true">
+        <CircleDollarSign size={19} />
+      </span>
+    </div>
+
+    <div className="rank-section">
+      <RankingDonut
+        items={donutItems}
+        totalLabel="Bar revenue"
+        subject="Bar revenue"
+      />
+    </div>
+  </section>
+)}
+
 <section className="bar-daily-trend">
   <div className="bar-section-heading">
     <div>
@@ -803,32 +797,31 @@ const dailyChartData =
             >
               <stop
                 offset="5%"
-                stopColor="#f43f5e"
-                stopOpacity={0.38}
+                stopColor={CHART_COLORS.sage}
+                stopOpacity={0.28}
               />
 
               <stop
                 offset="95%"
-                stopColor="#f43f5e"
-                stopOpacity={0}
+                stopColor={CHART_COLORS.sage}
+                stopOpacity={0.02}
               />
             </linearGradient>
           </defs>
 
           <CartesianGrid
-            strokeDasharray="4 4"
+            {...gridProps}
             vertical={false}
-            stroke="rgba(255,255,255,0.06)"
           />
 
-          <XAxis
+          <XAxis tick={axisTick}
             dataKey="date"
             tickLine={false}
             axisLine={false}
             minTickGap={18}
           />
 
-          <YAxis
+          <YAxis tick={axisTick}
             tickLine={false}
             axisLine={false}
             width={68}
@@ -840,19 +833,8 @@ const dailyChartData =
           />
 
           <Tooltip
-            contentStyle={{
-              background:
-                "rgba(29, 7, 14, 0.96)",
-              border:
-                "1px solid rgba(244, 63, 94, 0.2)",
-              borderRadius: "14px",
-              boxShadow:
-                "0 18px 40px rgba(0,0,0,0.35)",
-            }}
-            labelStyle={{
-              color: "#fff1f2",
-            }}
-            formatter={(value, name) => {
+            {...inkTooltip}
+              formatter={(value, name) => {
               const numericValue =
                 typeof value === "number"
                   ? value
@@ -882,13 +864,10 @@ const dailyChartData =
             type="monotone"
             dataKey="revenue"
             name="revenue"
-            stroke="#fb7185"
+            stroke={CHART_COLORS.sage}
             strokeWidth={3}
             fill="url(#barRevenueGradient)"
-            activeDot={{
-              r: 6,
-              strokeWidth: 2,
-            }}
+            activeDot={activeDot}
           />
         </AreaChart>
       </ResponsiveContainer>

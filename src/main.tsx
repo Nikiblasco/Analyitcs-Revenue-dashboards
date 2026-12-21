@@ -12,6 +12,7 @@ import "./index.css";
 import "./styles/globals.css";
 import "./styles/shell.css";
 import "./styles/overview.css";
+import "./styles/pages.css";
 
 createRoot(
   document.getElementById("root")!

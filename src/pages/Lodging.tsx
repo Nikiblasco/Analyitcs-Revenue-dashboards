@@ -1,5 +1,8 @@
+import { RefreshCw } from "lucide-react";
+
 import { useAnalytics } from "../context/AnalyticsContext";
 import { formatNaira, formatPercent } from "../lib/format";
+import PageHeader from "../components/page/PageHeader";
 import LodgingRevenueTrend from "../components/lodging/LodgingRevenueTrend";
 import OccupancyAnalytics from "../components/lodging/OccupancyAnalytics";
 import RoomPerformance from "../components/lodging/RoomPerformance";
@@ -7,7 +10,7 @@ import BookingTrends from "../components/lodging/BookingTrends";
 import RoomAnalytics from "../components/lodging/RoomAnalytics";
 
 export default function Lodging() {
-  const { currentPeriod, isLoading, error } =
+  const { currentPeriod, isLoading, error, refreshAnalytics } =
     useAnalytics();
 
   const data = currentPeriod?.data;
@@ -34,38 +37,32 @@ export default function Lodging() {
 
   return (
     <main className="lodging-page">
-      <header className="page-header">
-        <div>
-          <p className="chart-label">
-            DEPARTMENT ANALYTICS
-          </p>
-
-          <h1>Lodging Analytics</h1>
-
-          <p>
-            Accommodation revenue, occupancy,
-            room performance and booking trends.
-          </p>
-
-          {currentPeriod ? (
-            <p className="chart-summary">
-              Showing {currentPeriod.label}
-            </p>
-          ) : null}
-        </div>
-      </header>
+      <PageHeader
+        title="Lodging Analytics"
+        description="Accommodation revenue, occupancy, room performance and booking trends."
+        period={currentPeriod?.label}
+      />
 
       {isLoading ? (
-        <section className="chart-card">
+        <section className="chart-card" role="status">
           <p>Loading lodging analytics...</p>
         </section>
       ) : null}
 
       {!isLoading && error ? (
-        <section className="chart-card">
+        <section className="chart-card state-card" role="alert">
           <p className="chart-error">
             {error}
           </p>
+
+          <button
+            type="button"
+            className="pg-btn pg-btn--primary"
+            onClick={refreshAnalytics}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+            Try again
+          </button>
         </section>
       ) : null}
 
@@ -73,10 +70,13 @@ export default function Lodging() {
       !error &&
       currentPeriod ? (
         <>
-          <section className="lodging-kpi-grid">
+          <section
+            className="lodging-kpi-grid"
+            aria-label="Lodging key figures"
+          >
             <article className="stat-card">
               <p className="chart-label">
-                LODGING REVENUE
+                Lodging revenue
               </p>
 
               <h2>
@@ -86,7 +86,7 @@ export default function Lodging() {
 
             <article className="stat-card">
               <p className="chart-label">
-                OCCUPANCY
+                Occupancy
               </p>
 
               <h2>
@@ -106,7 +106,7 @@ export default function Lodging() {
 
             <article className="stat-card">
               <p className="chart-label">
-                REVPAR
+                RevPAR
               </p>
 
               <h2>{formatNaira(revPAR)}</h2>
@@ -114,7 +114,7 @@ export default function Lodging() {
 
             <article className="stat-card">
               <p className="chart-label">
-                BOOKINGS
+                Bookings
               </p>
 
               <h2>{totalBookings}</h2>
@@ -122,10 +122,14 @@ export default function Lodging() {
 
             <article className="stat-card">
               <p className="chart-label">
-                ROOM NIGHTS
+                Room nights
               </p>
 
               <h2>{totalRoomNights}</h2>
+
+              <small className="stat-card__sub">
+                One room, one night
+              </small>
             </article>
           </section>
 
@@ -134,8 +138,6 @@ export default function Lodging() {
           <RoomPerformance />
           <RoomAnalytics />
           <BookingTrends />
-
-
         </>
       ) : null}
 

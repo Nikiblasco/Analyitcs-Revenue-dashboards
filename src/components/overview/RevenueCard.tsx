@@ -27,6 +27,8 @@ import {
   type SeriesKey,
 } from "../../lib/overview";
 import { hasIntroPlayed, motionAllowed } from "../../lib/motion";
+import { useYearToDate } from "../page/useYearToDate";
+import { sinceLabel, yearToDateNote } from "../../lib/yearToDate";
 import CountUp from "./CountUp";
 
 const SERIES_ORDER: SeriesKey[] = ["total", "lodging", "food"];
@@ -69,6 +71,7 @@ type RevenueCardProps = {
 
 export default function RevenueCard({ model }: RevenueCardProps) {
   const [series, setSeries] = useState<SeriesKey>("total");
+  const yearToDate = useYearToDate();
   const [drawIn] = useState(
     () => motionAllowed() && !hasIntroPlayed(),
   );
@@ -230,6 +233,19 @@ export default function RevenueCard({ model }: RevenueCardProps) {
           </>
         )}
       </p>
+
+      {yearToDate?.total && (
+        <p className="rev-card__ytd">
+          <span>
+            {sinceLabel(yearToDate.year)}:{" "}
+            <strong>{formatNaira(yearToDate.total.amount)}</strong>
+          </span>
+
+          {yearToDateNote(yearToDate.total, yearToDate.year) && (
+            <small>{yearToDateNote(yearToDate.total, yearToDate.year)}</small>
+          )}
+        </p>
+      )}
 
       {!hasDaily && points.length > 0 && (
         <p className="rev-card__note">Monthly revenue this year</p>

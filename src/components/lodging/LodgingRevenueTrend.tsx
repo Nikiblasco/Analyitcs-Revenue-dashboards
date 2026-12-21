@@ -18,7 +18,14 @@ import {
 } from "recharts";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
+import { periodDayCount } from "../../lib/dates";
 import { formatNaira, formatCompactNaira } from "../../lib/format";
+import {
+  sinceLabel,
+  yearToDateNote,
+} from "../../lib/yearToDate";
+import { useYearToDate } from "../page/useYearToDate";
+import { axisTick, gridProps } from "../page/chartTheme";
 
 function formatPercentage(
   value: number,
@@ -40,37 +47,6 @@ function getLodgingRevenue(
     data?.revenueSources?.lodging ??
     data?.lodgingRevenue ??
     0
-  );
-}
-
-function getPeriodDayCount(
-  start?: string,
-  end?: string,
-): number {
-  if (!start || !end) {
-    return 0;
-  }
-
-  const startDate = new Date(
-    `${start}T00:00:00`,
-  );
-
-  const endDate = new Date(
-    `${end}T00:00:00`,
-  );
-
-  const difference =
-    endDate.getTime() -
-    startDate.getTime();
-
-  if (!Number.isFinite(difference)) {
-    return 0;
-  }
-
-  return (
-    Math.floor(
-      difference / (1000 * 60 * 60 * 24),
-    ) + 1
   );
 }
 
@@ -133,6 +109,8 @@ export default function LodgingRevenueTrend() {
     error,
   } = useAnalytics();
 
+  const yearToDate = useYearToDate();
+
   const currentLodgingRevenue =
     getLodgingRevenue(
       currentPeriod?.data,
@@ -158,7 +136,7 @@ export default function LodgingRevenueTrend() {
       revenueChangePercent,
     );
 
-  const periodDays = getPeriodDayCount(
+  const periodDays = periodDayCount(
     currentPeriod?.start,
     currentPeriod?.end,
   );
@@ -177,14 +155,20 @@ export default function LodgingRevenueTrend() {
         ).getMonth()
       : new Date().getMonth();
 
+  /*
+   * Same monthly lodging figures the chart below plots, summed by the shared
+   * year-to-date helper (src/lib/yearToDate.ts).
+   */
   const yearToDateRevenue =
-    monthlyLodgingRevenue
-      .slice(0, currentMonthIndex + 1)
-      .reduce(
-        (total, month) =>
-          total + month.revenue,
-        0,
-      );
+    yearToDate?.lodging?.amount ?? 0;
+
+  const yearToDateNoteText =
+    yearToDate?.lodging
+      ? yearToDateNote(
+          yearToDate.lodging,
+          yearToDate.year,
+        )
+      : null;
 
   const chartData =
     monthlyLodgingRevenue.map(
@@ -234,6 +218,9 @@ const lowestMonth =
               performance…
             </p>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <TrendingUp size={19} />
+          </span>
         </div>
 
         <div className="lodging-revenue-loading">
@@ -260,6 +247,9 @@ const lowestMonth =
 
             <h2>Lodging Revenue Trend</h2>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <TrendingUp size={19} />
+          </span>
         </div>
 
         <div className="lodging-revenue-error">
@@ -297,7 +287,10 @@ const lowestMonth =
               "Current period"}
           </span>
         </div>
-      </div>
+      <span className="icon-bubble" aria-hidden="true">
+            <TrendingUp size={19} />
+          </span>
+        </div>
 
       <div className="lodging-revenue-summary-grid">
         <article className="lodging-revenue-summary-card">
@@ -386,48 +379,6 @@ const lowestMonth =
 
           <div>
             <span>Average daily revenue</span>
-            <article className="lodging-revenue-summary-card">
-  <div className="lodging-summary-icon">
-    <TrendingUp size={19} />
-  </div>
-
-  <div>
-    <span>Best month</span>
-
-    <strong>
-      {bestMonth
-        ? bestMonth.month
-        : "--"}
-    </strong>
-
-    <small>
-      {bestMonth
-        ? formatNaira(bestMonth.revenue)
-        : "No revenue"}
-    </small>
-  </div>
-</article>
-<article className="lodging-revenue-summary-card">
-  <div className="lodging-summary-icon">
-    <ArrowDownRight size={19} />
-  </div>
-
-  <div>
-    <span>Lowest month</span>
-
-    <strong>
-      {lowestMonth
-        ? lowestMonth.month
-        : "--"}
-    </strong>
-
-    <small>
-      {lowestMonth
-        ? formatNaira(lowestMonth.revenue)
-        : "No revenue"}
-    </small>
-  </div>
-</article>
             <strong>
               {formatNaira(
                 averageDailyRevenue,
@@ -439,6 +390,49 @@ const lowestMonth =
               {periodDays === 1
                 ? "day"
                 : "days"}
+            </small>
+          </div>
+        </article>
+
+        <article className="lodging-revenue-summary-card">
+          <div className="lodging-summary-icon">
+            <TrendingUp size={19} />
+          </div>
+
+          <div>
+            <span>Best month</span>
+
+            <strong>
+              {bestMonth
+                ? bestMonth.month
+                : "--"}
+            </strong>
+
+            <small>
+              {bestMonth
+                ? formatNaira(bestMonth.revenue)
+                : "No revenue"}
+            </small>
+          </div>
+        </article>
+        <article className="lodging-revenue-summary-card">
+          <div className="lodging-summary-icon">
+            <ArrowDownRight size={19} />
+          </div>
+
+          <div>
+            <span>Lowest month</span>
+
+            <strong>
+              {lowestMonth
+                ? lowestMonth.month
+                : "--"}
+            </strong>
+
+            <small>
+              {lowestMonth
+                ? formatNaira(lowestMonth.revenue)
+                : "No revenue"}
             </small>
           </div>
         </article>
@@ -458,9 +452,16 @@ const lowestMonth =
             </strong>
 
             <small>
-              Year-to-date accommodation
-              revenue
+              {yearToDate
+                ? `${sinceLabel(yearToDate.year)}: accommodation revenue`
+                : "Year-to-date accommodation revenue"}
             </small>
+
+            {yearToDateNoteText && (
+              <small className="lodging-ytd-note">
+                {yearToDateNoteText}
+              </small>
+            )}
           </div>
 
           <div className="lodging-chart-status">
@@ -518,7 +519,7 @@ const lowestMonth =
               </defs>
 
               <CartesianGrid
-                strokeDasharray="4 4"
+                {...gridProps}
                 vertical={false}
               />
 
@@ -526,11 +527,13 @@ const lowestMonth =
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
+                tick={axisTick}
               />
 
               <YAxis
                 axisLine={false}
                 tickLine={false}
+                tick={axisTick}
                 width={72}
                 tickFormatter={
                   formatCompactNaira

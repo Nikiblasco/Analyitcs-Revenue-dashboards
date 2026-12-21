@@ -2,8 +2,9 @@ import { LogOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { GREETING_NAME } from "../../config";
+import { useAnalytics } from "../../context/AnalyticsContext";
 import { useAuth } from "../../context/AuthContext";
-import { SETTINGS_NAV, type PageKey } from "../../nav";
+import { latestRecordDate } from "../../lib/overview";
 
 /** "Mrs. Eguruanya" -> "E" (first letter of the last word). */
 function getInitial(name: string): string {
@@ -13,17 +14,21 @@ function getInitial(name: string): string {
   return last.charAt(0).toUpperCase() || "?";
 }
 
-type AvatarMenuProps = {
-  onNavigate: (page: PageKey) => void;
-};
-
-export default function AvatarMenu({ onNavigate }: AvatarMenuProps) {
+/*
+ * Avatar menu: who is signed in, how fresh the records are, and Log out.
+ * The "Records up to date through" line comes from the latest day in the
+ * daily series with revenue; it is hidden when there is no daily series.
+ */
+export default function AvatarMenu() {
   const { logout } = useAuth();
+  const { currentPeriod } = useAnalytics();
   const [open, setOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+
+  const updatedThrough = latestRecordDate(currentPeriod?.data.dailyRevenue);
 
   useEffect(() => {
     if (!open) {
@@ -52,8 +57,6 @@ export default function AvatarMenu({ onNavigate }: AvatarMenuProps) {
     };
   }, [open]);
 
-  const SettingsIcon = SETTINGS_NAV.icon;
-
   return (
     <div className="avatar-menu" ref={rootRef}>
       <button
@@ -71,18 +74,15 @@ export default function AvatarMenu({ onNavigate }: AvatarMenuProps) {
 
       {open && (
         <div className="avatar-popover" id={menuId} role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            className="avatar-item"
-            onClick={() => {
-              setOpen(false);
-              onNavigate(SETTINGS_NAV.page);
-            }}
-          >
-            <SettingsIcon size={18} aria-hidden="true" />
-            {SETTINGS_NAV.label}
-          </button>
+          <div className="avatar-who" role="presentation">
+            <p className="avatar-who__name">{GREETING_NAME}</p>
+
+            {updatedThrough && (
+              <p className="avatar-who__note">
+                Records up to date through {updatedThrough}
+              </p>
+            )}
+          </div>
 
           <button
             type="button"
@@ -94,7 +94,7 @@ export default function AvatarMenu({ onNavigate }: AvatarMenuProps) {
             }}
           >
             <LogOut size={18} aria-hidden="true" />
-            Sign out
+            Log out
           </button>
         </div>
       )}

@@ -17,8 +17,6 @@ import {
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -31,6 +29,19 @@ import {
   useState,
 } from "react";
 
+import RankingDonut from "../components/page/RankingDonut";
+import YearToDateCard from "../components/page/YearToDateCard";
+import { useYearToDate } from "../components/page/useYearToDate";
+import PageHeader from "../components/page/PageHeader";
+import PageSkeleton from "../components/page/PageSkeleton";
+import PeriodSelect from "../components/page/PeriodSelect";
+import {
+  CHART_COLORS,
+  activeDot,
+  axisTick,
+  gridProps,
+  inkTooltip,
+} from "../components/page/chartTheme";
 import TrendBadge from "../components/TrendBadge";
 import { useAnalytics } from "../context/AnalyticsContext";
 import {
@@ -269,6 +280,8 @@ export default function Kitchen() {
   const normalizedSearch =
     searchQuery.trim().toLowerCase();
 
+  const yearToDate = useYearToDate();
+
   const searchResults = useMemo(() => {
     if (!normalizedSearch) {
       return [];
@@ -317,11 +330,18 @@ export default function Kitchen() {
      CHART DATA
   ======================================================= */
 
-  const topRevenueChartData =
-    topRevenueItems.map((item) => ({
-      name: item.menuItem,
-      revenue: item.revenue,
-    }));
+  /*
+   * Donut: every recorded menu description (menuItemStats), so "Other" is
+   * the true remainder. Falls back to the top-10 list if that is missing.
+   */
+  const donutItems = (
+    menuItemStats.length > 0
+      ? menuItemStats
+      : topRevenueItems
+  ).map((item) => ({
+    name: item.menuItem,
+    value: item.revenue,
+  }));
 
   const dailyChartData =
     dailyPerformance.map((day) => ({
@@ -335,39 +355,15 @@ export default function Kitchen() {
      LOADING
   ======================================================= */
 
-  if (
-    isLoading &&
-    !currentPeriod
-  ) {
+  if (isLoading && !currentPeriod) {
     return (
-      <main className="kitchen-page">
-        <section className="kitchen-loading">
-          <div className="kitchen-loading__spinner">
-            <RefreshCw size={26} />
-          </div>
-
-          <div>
-            <p className="kitchen-eyebrow">
-              Kitchen analytics
-            </p>
-
-            <h1>
-              Preparing Kitchen insights
-            </h1>
-
-            <p>
-              Loading restaurant sales and
-              performance data.
-            </p>
-          </div>
-        </section>
-      </main>
+      <PageSkeleton
+        pageClass="kitchen-page"
+        title="Kitchen Analytics"
+        description="Loading menu sales and Kitchen performance data."
+      />
     );
   }
-
-  /* =======================================================
-     ERROR
-  ======================================================= */
 
   if (
     error &&
@@ -409,130 +405,38 @@ export default function Kitchen() {
           HERO
       =================================================== */}
 
-      <section className="kitchen-hero">
-        <div className="kitchen-hero__glow" />
+      <PageHeader
+        title="Kitchen Analytics"
+        description="Track restaurant revenue, menu performance, sales activity and Kitchen efficiency from one live dashboard."
+        period={selectedPeriod?.label}
+      >
+        <PeriodSelect
+          value={selectedPeriod?.start ?? ""}
+          onChange={(value) => {
+            setSelectedPeriodStart(value);
+            clearSearch();
+          }}
+          options={reportPeriods.map((period) => ({
+            value: period.start,
+            label: period.label,
+          }))}
+          ariaLabel="Select Kitchen reporting period"
+        />
 
-        <div className="kitchen-hero__content">
-          <div className="kitchen-hero__copy">
-            <div className="kitchen-hero__label">
-              <span className="kitchen-hero__label-icon">
-                <ChefHat size={16} />
-              </span>
-
-              Kitchen intelligence
-            </div>
-
-            <h1>
-              Kitchen
-              <span> Analytics</span>
-            </h1>
-
-            <p>
-              Track restaurant revenue,
-              menu performance, sales
-              activity and Kitchen
-              efficiency from one live
-              dashboard.
-            </p>
-          </div>
-
-          <div className="kitchen-hero__actions">
-            <div className="kitchen-period">
-              <span>
-                Reporting period
-              </span>
-
-              <select
-                value={
-                  selectedPeriod?.start ??
-                  ""
-                }
-                onChange={(event) => {
-                  setSelectedPeriodStart(
-                    event.target.value,
-                  );
-
-                  clearSearch();
-                }}
-                aria-label="Select Kitchen reporting period"
-              >
-                {reportPeriods.map(
-                  (period) => (
-                    <option
-                      key={
-                        period.start
-                      }
-                      value={
-                        period.start
-                      }
-                    >
-                      {period.label}
-                    </option>
-                  ),
-                )}
-              </select>
-            </div>
-
-            <button
-              type="button"
-              className="kitchen-refresh-button"
-              onClick={refreshAnalytics}
-              aria-label="Refresh Kitchen analytics"
-            >
-              <RefreshCw
-                size={18}
-                className={
-                  isLoading
-                    ? "kitchen-refresh-button__icon--loading"
-                    : ""
-                }
-              />
-
-              Refresh
-            </button>
-          </div>
-        </div>
-
-        <div className="kitchen-hero__summary">
-          <div>
-            <span>
-              Kitchen contribution
-            </span>
-
-            <strong>
-              {formatPercent(
-                kitchenContribution,
-              )}
-            </strong>
-          </div>
-
-          <div className="kitchen-hero__progress">
-            <span
-              style={{
-                width: `${Math.min(
-                  kitchenContribution,
-                  100,
-                )}%`,
-              }}
-            />
-          </div>
-
-          <p>
-            {formatCompactNaira(
-              kitchenRevenue,
-            )}{" "}
-            of{" "}
-            {formatCompactNaira(
-              hotelRevenue,
-            )}{" "}
-            total hotel revenue
-          </p>
-        </div>
-      </section>
-
-      {/* ===================================================
-          INLINE ERROR
-      =================================================== */}
+        <button
+          type="button"
+          className="pg-btn"
+          onClick={refreshAnalytics}
+          aria-label="Refresh Kitchen analytics"
+        >
+          <RefreshCw
+            size={16}
+            aria-hidden="true"
+            className={isLoading ? "is-spinning" : ""}
+          />
+          Refresh
+        </button>
+      </PageHeader>
 
       {error && (
         <section className="kitchen-inline-alert">
@@ -587,10 +491,6 @@ export default function Kitchen() {
               )}{" "}
               recorded this period
             </span>
-          </div>
-
-          <div className="kitchen-kpi-card__decoration">
-            <TrendingUp size={90} />
           </div>
         </article>
 
@@ -688,6 +588,37 @@ export default function Kitchen() {
       {/* ===================================================
           EXISTING OVERVIEW
       =================================================== */}
+
+      <YearToDateCard
+        ytd={yearToDate}
+        main={{
+          label: "Kitchen revenue, year to date",
+          figure: yearToDate?.kitchen ?? null,
+        }}
+      />
+
+      <section
+        className="contribution"
+        aria-label="Kitchen contribution to hotel revenue"
+      >
+        <div className="contribution__head">
+          <span>Kitchen contribution</span>
+          <strong>{formatPercent(kitchenContribution)}</strong>
+        </div>
+
+        <div className="contribution__bar" aria-hidden="true">
+          <span
+            style={{
+              width: `${Math.min(kitchenContribution, 100)}%`,
+            }}
+          />
+        </div>
+
+        <p>
+          {formatCompactNaira(kitchenRevenue)} of{" "}
+          {formatCompactNaira(hotelRevenue)} total hotel revenue
+        </p>
+      </section>
 
       <section className="kitchen-overview-grid">
         <article className="kitchen-panel kitchen-performance-panel">
@@ -1124,6 +1055,17 @@ export default function Kitchen() {
                       </h3>
                     </div>
 
+                    <div
+                      className="kitchen-top-item-card__bar"
+                      aria-hidden="true"
+                    >
+                      <span
+                        style={{
+                          width: `${Math.min(item.revenueShare, 100)}%`,
+                        }}
+                      />
+                    </div>
+
                     <div className="kitchen-top-item-card__metrics">
                       <div>
                         <span>
@@ -1197,14 +1139,13 @@ export default function Kitchen() {
             </p>
 
             <h2>
-              Top 10 menu items by
-              revenue
+              Revenue by menu item
             </h2>
 
             <p>
-              See which recorded menu
-              descriptions generated
-              the most Kitchen revenue.
+              The top 6 menu items by
+              revenue; every other item
+              is grouped as Other.
             </p>
           </div>
 
@@ -1215,99 +1156,13 @@ export default function Kitchen() {
           </span>
         </div>
 
-        {topRevenueChartData.length >
-        0 ? (
-          <div className="kitchen-menu-revenue-chart">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
-              <BarChart
-                data={
-                  topRevenueChartData
-                }
-                layout="vertical"
-                margin={{
-                  top: 6,
-                  right: 18,
-                  bottom: 6,
-                  left: 18,
-                }}
-              >
-                <CartesianGrid
-                  strokeDasharray="4 4"
-                  horizontal={false}
-                  stroke="rgba(255,255,255,0.06)"
-                />
-
-                <XAxis
-                  type="number"
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(
-                    value,
-                  ) =>
-                    formatCompactNaira(
-                      Number(value),
-                    )
-                  }
-                />
-
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  tickLine={false}
-                  axisLine={false}
-                  width={125}
-                />
-
-                <Tooltip
-                  contentStyle={{
-                    background:
-                      "rgba(31, 18, 4, 0.97)",
-                    border:
-                      "1px solid rgba(245, 158, 11, 0.22)",
-                    borderRadius:
-                      "14px",
-                  }}
-                  formatter={(
-                    value,
-                  ) => {
-                    const numericValue =
-                      typeof value ===
-                      "number"
-                        ? value
-                        : Number(
-                            value ??
-                              0,
-                          );
-
-                    return [
-                      formatNaira(
-                        Number.isFinite(
-                          numericValue,
-                        )
-                          ? numericValue
-                          : 0,
-                      ),
-                      "Revenue",
-                    ];
-                  }}
-                />
-
-                <Bar
-                  dataKey="revenue"
-                  name="Revenue"
-                  fill="#f59e0b"
-                  radius={[
-                    0,
-                    8,
-                    8,
-                    0,
-                  ]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+        {donutItems.length > 0 ? (
+          <div className="rank-section">
+            <RankingDonut
+              items={donutItems}
+              totalLabel="Kitchen revenue"
+              subject="Kitchen revenue"
+            />
           </div>
         ) : (
           <div className="kitchen-menu-empty">
@@ -1381,32 +1236,31 @@ export default function Kitchen() {
                   >
                     <stop
                       offset="5%"
-                      stopColor="#f59e0b"
-                      stopOpacity={0.38}
+                      stopColor={CHART_COLORS.sage}
+                stopOpacity={0.28}
                     />
 
                     <stop
                       offset="95%"
-                      stopColor="#f59e0b"
-                      stopOpacity={0}
+                      stopColor={CHART_COLORS.sage}
+                stopOpacity={0.02}
                     />
                   </linearGradient>
                 </defs>
 
                 <CartesianGrid
-                  strokeDasharray="4 4"
-                  vertical={false}
-                  stroke="rgba(255,255,255,0.06)"
+                  {...gridProps}
+            vertical={false}
                 />
 
-                <XAxis
+                <XAxis tick={axisTick}
                   dataKey="date"
                   tickLine={false}
                   axisLine={false}
                   minTickGap={18}
                 />
 
-                <YAxis
+                <YAxis tick={axisTick}
                   tickLine={false}
                   axisLine={false}
                   width={68}
@@ -1420,15 +1274,8 @@ export default function Kitchen() {
                 />
 
                 <Tooltip
-                  contentStyle={{
-                    background:
-                      "rgba(31, 18, 4, 0.97)",
-                    border:
-                      "1px solid rgba(245, 158, 11, 0.22)",
-                    borderRadius:
-                      "14px",
-                  }}
-                  formatter={(
+                  {...inkTooltip}
+              formatter={(
                     value,
                     name,
                   ) => {
@@ -1468,13 +1315,10 @@ export default function Kitchen() {
                   type="monotone"
                   dataKey="revenue"
                   name="Revenue"
-                  stroke="#fbbf24"
+                  stroke={CHART_COLORS.sage}
                   strokeWidth={3}
                   fill="url(#kitchenRevenueGradient)"
-                  activeDot={{
-                    r: 6,
-                    strokeWidth: 2,
-                  }}
+                  activeDot={activeDot}
                 />
               </AreaChart>
             </ResponsiveContainer>

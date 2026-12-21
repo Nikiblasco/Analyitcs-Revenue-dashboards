@@ -118,6 +118,9 @@ export default function BookingTrends() {
               Loading booking performance…
             </p>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <CalendarCheck size={19} />
+          </span>
         </div>
 
         <div className="booking-trends-loading-grid">
@@ -141,6 +144,9 @@ export default function BookingTrends() {
 
             <h2>Booking Trends</h2>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <CalendarCheck size={19} />
+          </span>
         </div>
 
         <div className="booking-trends-error">
@@ -174,7 +180,10 @@ export default function BookingTrends() {
           {currentPeriod?.label ??
             "Current period"}
         </div>
-      </div>
+      <span className="icon-bubble" aria-hidden="true">
+            <CalendarCheck size={19} />
+          </span>
+        </div>
 
       <div className="booking-trends-summary-grid">
         <article className="booking-trends-summary-card">

@@ -1,11 +1,8 @@
 import {
   BarChart3,
   BedDouble,
-  CalendarDays,
   ChefHat,
-  ChevronDown,
   CircleDollarSign,
-  Download,
   FileBarChart,
   FileSpreadsheet,
   GlassWater,
@@ -31,6 +28,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import PageHeader from "../components/page/PageHeader";
+import PageSkeleton from "../components/page/PageSkeleton";
+import YearToDateCard from "../components/page/YearToDateCard";
+import { useYearToDate } from "../components/page/useYearToDate";
+import PeriodSelect from "../components/page/PeriodSelect";
+import {
+  CHART_COLORS,
+  activeDot,
+  axisTick,
+  gridProps,
+  inkTooltip,
+} from "../components/page/chartTheme";
 import { useAnalytics } from "../context/AnalyticsContext";
 import { formatNaira, formatPercent } from "../lib/format";
 import { hasSpaData } from "../lib/spa";
@@ -98,6 +107,8 @@ const {
   error,
   refreshAnalytics,
 } = useAnalytics();
+
+const yearToDate = useYearToDate();
 
 const [
   selectedPeriodStart,
@@ -456,19 +467,11 @@ const comparisonPeriod =
 
   if (isLoading && !currentPeriod) {
     return (
-      <main className="reports-page">
-        <section className="reports-state-card">
-          <RefreshCw
-            className="reports-spin"
-            size={26}
-          />
-          <h2>Preparing executive reports</h2>
-          <p>
-            Loading the latest business
-            analytics.
-          </p>
-        </section>
-      </main>
+      <PageSkeleton
+        pageClass="reports-page"
+        title="Business Reports"
+        description="Loading the latest business analytics."
+      />
     );
   }
 
@@ -494,78 +497,62 @@ const comparisonPeriod =
 
   return (
     <main className="reports-page">
-      <section className="reports-hero">
-        <div className="reports-hero__content">
-          <span className="reports-eyebrow">
-            <Sparkles size={15} />
-            Executive Finance Center
-          </span>
+      <PageHeader
+        title="Business Reports"
+        description="Review performance, compare departments and generate management-ready reports from live analytics."
+        period={selectedReportPeriod?.label}
+      >
+        <PeriodSelect
+          value={selectedReportPeriod?.start ?? ""}
+          onChange={setSelectedPeriodStart}
+          options={reportPeriods.map((period) => ({
+            value: period.start,
+            label: period.label,
+          }))}
+          ariaLabel="Select reporting period"
+        />
 
-          <h1>Business Reports</h1>
+        <button
+          type="button"
+          className="pg-btn"
+          onClick={refreshAnalytics}
+        >
+          <RefreshCw size={16} aria-hidden="true" />
+          Refresh
+        </button>
 
-          <p>
-            Review performance, compare
-            departments and generate management-ready
-            reports from live analytics.
-          </p>
+        <button
+          type="button"
+          className="pg-btn"
+          onClick={exportCsv}
+        >
+          <FileSpreadsheet size={16} aria-hidden="true" />
+          Export CSV
+        </button>
 
-          <div className="reports-period">
-            <CalendarDays size={17} />
+        <button
+          type="button"
+          className="pg-btn pg-btn--primary"
+          onClick={printReport}
+        >
+          <Printer size={16} aria-hidden="true" />
+          Print / Save PDF
+        </button>
+      </PageHeader>
 
-            <select
-  value={
-    selectedReportPeriod?.start ?? ""
-  }
-  onChange={(event) =>
-    setSelectedPeriodStart(
-      event.target.value,
-    )
-  }
-  aria-label="Select reporting period"
->
-  {reportPeriods.map((period) => (
-    <option
-      key={period.start}
-      value={period.start}
-    >
-      {period.label}
-    </option>
-  ))}
-</select>
-
-            <ChevronDown size={16} />
-          </div>
-        </div>
-
-        <div className="reports-hero__actions">
-          <button
-            type="button"
-            className="reports-action reports-action--secondary"
-            onClick={refreshAnalytics}
-          >
-            <RefreshCw size={17} />
-            Refresh
-          </button>
-
-          <button
-            type="button"
-            className="reports-action reports-action--secondary"
-            onClick={exportCsv}
-          >
-            <FileSpreadsheet size={17} />
-            Export CSV
-          </button>
-
-          <button
-            type="button"
-            className="reports-action reports-action--primary"
-            onClick={printReport}
-          >
-            <Printer size={17} />
-            Print / Save PDF
-          </button>
-        </div>
-      </section>
+      <YearToDateCard
+        ytd={yearToDate}
+        className="ytd-card--reports"
+        main={{
+          label: "Total revenue since 1 Jan " + (yearToDate?.year ?? ""),
+          figure: yearToDate?.total ?? null,
+        }}
+        parts={[
+          { label: "Lodging", figure: yearToDate?.lodging ?? null },
+          { label: "Kitchen", figure: yearToDate?.kitchen ?? null },
+          { label: "Bar", figure: yearToDate?.bar ?? null },
+        ]}
+      />
 
       <section className="reports-kpi-grid">
         <article className="reports-kpi-card">
@@ -723,6 +710,9 @@ const comparisonPeriod =
               <span>Total Revenue</span>
               <span>Lodging Revenue</span>
             </div>
+          <span className="icon-bubble" aria-hidden="true">
+              <TrendingUp size={19} />
+            </span>
           </div>
 
           <div className="reports-chart">
@@ -739,18 +729,15 @@ const comparisonPeriod =
                   left: 0,
                 }}
               >
-                <CartesianGrid
-                  strokeDasharray="4 4"
-                  vertical={false}
-                />
+                <CartesianGrid {...gridProps} vertical={false} />
 
-                <XAxis
+                <XAxis tick={axisTick}
                   dataKey="month"
                   tickLine={false}
                   axisLine={false}
                 />
 
-                <YAxis
+                <YAxis tick={axisTick}
                   tickFormatter={
                     formatCompactNaira
                   }
@@ -759,7 +746,7 @@ const comparisonPeriod =
                   width={68}
                 />
 
-                <Tooltip
+                <Tooltip {...inkTooltip}
   formatter={(value) => {
     const numericValue =
       typeof value === "number"
@@ -779,15 +766,17 @@ const comparisonPeriod =
                   type="monotone"
                   dataKey="totalRevenue"
                   name="Total Revenue"
+                  stroke={CHART_COLORS.sage}
                   strokeWidth={3}
                   dot={false}
-                  activeDot={{ r: 6 }}
+                  activeDot={activeDot}
                 />
 
                 <Line
                   type="monotone"
                   dataKey="lodgingRevenue"
                   name="Lodging Revenue"
+                  stroke={CHART_COLORS.terra}
                   strokeWidth={2}
                   dot={false}
                 />
@@ -802,6 +791,9 @@ const comparisonPeriod =
               <span>Revenue Mix</span>
               <h2>Department Breakdown</h2>
             </div>
+          <span className="icon-bubble" aria-hidden="true">
+              <BarChart3 size={19} />
+            </span>
           </div>
 
           <div className="reports-chart reports-chart--small">
@@ -812,18 +804,15 @@ const comparisonPeriod =
               <BarChart
                 data={departmentChartData}
               >
-                <CartesianGrid
-                  strokeDasharray="4 4"
-                  vertical={false}
-                />
+                <CartesianGrid {...gridProps} vertical={false} />
 
-                <XAxis
+                <XAxis tick={axisTick}
                   dataKey="department"
                   tickLine={false}
                   axisLine={false}
                 />
 
-                <YAxis
+                <YAxis tick={axisTick}
                   tickFormatter={
                     formatCompactNaira
                   }
@@ -832,7 +821,7 @@ const comparisonPeriod =
                   width={64}
                 />
 
-                <Tooltip
+                <Tooltip {...inkTooltip}
   formatter={(value) => {
     const numericValue =
       typeof value === "number"
@@ -849,6 +838,7 @@ const comparisonPeriod =
                 <Bar
                   dataKey="revenue"
                   name="Revenue"
+                  fill={CHART_COLORS.sage}
                   radius={[8, 8, 0, 0]}
                 />
               </BarChart>
@@ -864,6 +854,9 @@ const comparisonPeriod =
               <span>Management Brief</span>
               <h2>Executive Summary</h2>
             </div>
+          <span className="icon-bubble" aria-hidden="true">
+              <Sparkles size={19} />
+            </span>
           </div>
 
           <div className="reports-summary-list">
@@ -897,8 +890,9 @@ const comparisonPeriod =
               <span>Department Comparison</span>
               <h2>Revenue Performance</h2>
             </div>
-
-            <Download size={19} />
+          <span className="icon-bubble" aria-hidden="true">
+              <CircleDollarSign size={19} />
+            </span>
           </div>
 
           <div className="reports-table-wrap">
@@ -917,31 +911,31 @@ const comparisonPeriod =
                 {departmentRows.map(
                   (department) => (
                     <tr key={department.name}>
-                      <td>
+                      <td data-label="Department">
                         <strong>
                           {department.name}
                         </strong>
                       </td>
 
-                      <td>
+                      <td data-label="Revenue">
                         {formatNaira(
                           department.revenue,
                         )}
                       </td>
 
-                      <td>
+                      <td data-label="Share">
                         {formatPercent(
                           department.percentage,
                         )}
                       </td>
 
-                      <td>
+                      <td data-label="Previous">
                         {formatNaira(
                           department.previousRevenue,
                         )}
                       </td>
 
-                      <td>
+                      <td data-label="Trend">
                         <span
                           className={
                             department.change ===
@@ -991,7 +985,10 @@ const comparisonPeriod =
             <span>Room Operations</span>
             <h2>Room Performance Report</h2>
           </div>
-        </div>
+        <span className="icon-bubble" aria-hidden="true">
+              <BedDouble size={19} />
+            </span>
+          </div>
 
         <div className="reports-table-wrap">
           <table className="reports-table">
@@ -1012,35 +1009,35 @@ const comparisonPeriod =
               data.roomStats.length > 0 ? (
                 data.roomStats.map((room) => (
                   <tr key={room.roomType}>
-                    <td>
+                    <td data-label="Room type">
                       <strong>
                         {room.roomType}
                       </strong>
                     </td>
 
-                    <td>{room.roomCount}</td>
+                    <td data-label="Rooms">{room.roomCount}</td>
 
-                    <td>
+                    <td data-label="Bookings">
                       {room.monthlyBookings}
                     </td>
 
-                    <td>
+                    <td data-label="Revenue">
                       {formatNaira(
                         room.monthlyRevenue,
                       )}
                     </td>
 
-                    <td>
+                    <td data-label="Room nights">
                       {room.monthlyRoomNights}
                     </td>
 
-                    <td>
+                    <td data-label="Occupancy">
                       {formatPercent(
                         room.monthlyOccupancyRate,
                       )}
                     </td>
 
-                    <td>
+                    <td data-label="Nightly rate">
                       {formatNaira(
                         room.nightlyRate,
                       )}

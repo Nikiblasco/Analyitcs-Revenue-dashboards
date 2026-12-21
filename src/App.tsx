@@ -9,24 +9,6 @@ import Reports from "./pages/Reports";
 
 import type { PageKey } from "./nav";
 
-function ComingSoon({ title }: { title: string }) {
-  return (
-    <main className="department-page">
-      <section className="chart-card">
-        <p className="chart-label">
-          DEPARTMENT ANALYTICS
-        </p>
-
-        <h1>{title}</h1>
-
-        <p>
-          This section is still being developed.
-        </p>
-      </section>
-    </main>
-  );
-}
-
 export default function App() {
   const [currentPage, setCurrentPage] =
     useState<PageKey>("overview");
@@ -44,9 +26,6 @@ export default function App() {
 
       case "reports":
         return <Reports />;
-
-      case "settings":
-        return <ComingSoon title="Settings" />;
 
       case "overview":
       default:

@@ -77,6 +77,9 @@ export default function OccupancyAnalytics() {
               performance…
             </p>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <Gauge size={19} />
+          </span>
         </div>
 
         <div className="occupancy-loading-grid">
@@ -100,6 +103,9 @@ export default function OccupancyAnalytics() {
 
             <h2>Occupancy Performance</h2>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <Gauge size={19} />
+          </span>
         </div>
 
         <div className="occupancy-error">
@@ -133,7 +139,10 @@ export default function OccupancyAnalytics() {
           {currentPeriod?.label ??
             "Current period"}
         </div>
-      </div>
+      <span className="icon-bubble" aria-hidden="true">
+            <Gauge size={19} />
+          </span>
+        </div>
 
       <div className="occupancy-summary-grid">
         <article className="occupancy-summary-card">

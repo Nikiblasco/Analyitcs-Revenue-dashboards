@@ -1,4 +1,4 @@
-import { PILL_NAV, type PageKey } from "../../nav";
+import { PRIMARY_NAV, type PageKey } from "../../nav";
 
 type NavPillsProps = {
   currentPage: PageKey;
@@ -13,7 +13,7 @@ export default function NavPills({
   return (
     <nav className="nav-pills" aria-label="Main">
       <ul>
-        {PILL_NAV.map((item) => {
+        {PRIMARY_NAV.map((item) => {
           const isActive = item.page === currentPage;
 
           return (

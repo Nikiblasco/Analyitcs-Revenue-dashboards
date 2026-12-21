@@ -1,0 +1,2633 @@
+/*
+ * Lodging, Bar, Kitchen and Reports in the Ivory & Sage design.
+ *
+ * One shared look for all four department pages: cream page, cream cards,
+ * Fraunces titles and numbers, sage / terracotta charts. Colours come from
+ * styles/tokens.css. Class names are the ones used by the page components.
+ */
+
+/* =====================================================================
+   Page frame
+===================================================================== */
+
+:is(
+    .lodging-page,
+    .bar-page,
+    .kitchen-page,
+    .reports-page
+  ) {
+  /* Overrides the global main { display:flex; min-height:100vh; centered } */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  font-variant-numeric: lining-nums;
+}
+
+:where(
+    .lodging-page,
+    .bar-page,
+    .kitchen-page,
+    .reports-page
+  )
+  p {
+  margin: 0;
+}
+
+/* =====================================================================
+   Title row, period select, buttons
+===================================================================== */
+
+.pg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 2px 0 4px;
+}
+
+.pg-head__text {
+  min-width: 0;
+}
+
+.pg-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 7.5vw, 38px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.pg-desc {
+  margin-top: 8px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+.pg-period {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+
+.pg-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.period-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.period-select svg {
+  flex: none;
+  color: var(--sage-text);
+}
+
+.period-select select {
+  min-width: 0;
+  max-width: 100%;
+  height: calc(100% + 2px);
+  margin-block: -1px;
+  padding-right: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.period-select select:focus-visible {
+  outline: none;
+}
+
+.period-select:focus-within {
+  outline: 3px solid var(--sage);
+  outline-offset: 2px;
+}
+
+.pg-btn,
+.bar-button,
+.kitchen-button,
+.reports-state-card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pg-btn:hover,
+.bar-button:hover,
+.kitchen-button:hover,
+.reports-state-card button:hover {
+  background: var(--sage-soft);
+}
+
+.pg-btn--primary,
+.bar-button,
+.kitchen-button,
+.reports-state-card button {
+  border-color: var(--sage);
+  background: var(--sage);
+  color: #fff;
+}
+
+.pg-btn--primary:hover,
+.bar-button:hover,
+.kitchen-button:hover,
+.reports-state-card button:hover {
+  background: var(--sage-text);
+}
+
+@media (max-width: 699px) {
+  .pg-head__actions {
+    width: 100%;
+  }
+
+  .period-select {
+    flex: 1 1 100%;
+  }
+
+  .period-select select {
+    flex: 1;
+  }
+
+  .pg-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* =====================================================================
+   Cards
+===================================================================== */
+
+.icon-bubble {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+}
+
+:is(
+    /* Lodging error state */
+    .chart-card,
+    /* Lodging */
+    .stat-card,
+    .lodging-revenue-summary-card,
+    .occupancy-summary-card,
+    .occupancy-insight-card,
+    .room-performance-overview-card,
+    .room-performance-card,
+    .room-performance-insights > article,
+    .room-analytics-card,
+    .room-analytics-summary-card,
+    .booking-trends-summary-card,
+    .booking-value-card,
+    .booking-insight-card,
+    .lodging-revenue-chart-card,
+    .lodging-loading-card,
+    .lodging-loading-chart,
+    .occupancy-loading-card,
+    .room-analytics-loading-card,
+    .booking-trends-loading-card,
+    .lodging-revenue-error,
+    .occupancy-error,
+    .room-performance-error,
+    .room-analytics-error,
+    .booking-trends-error,
+    /* Bar and Kitchen */
+    .bar-kpi-card,
+    .kitchen-kpi-card,
+    .bar-panel,
+    .kitchen-panel,
+    .bar-drink-card,
+    .kitchen-top-item-card,
+    .bar-daily-trend,
+    .kitchen-daily-trend,
+    .kitchen-menu-chart-section,
+    .kitchen-menu-search-section,
+    .bar-insight-banner,
+    .kitchen-insight-banner,
+    .bar-error,
+    .kitchen-error,
+    .contribution,
+    .ytd-card,
+    .bar-drink-ranking,
+    /* Reports */
+    .reports-kpi-card,
+    .report-type-card,
+    .reports-panel,
+    .reports-state-card,
+    /* Skeletons */
+    .sk-card
+  ) {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Sections that hold several cards are not cards themselves. */
+:is(
+    .lodging-revenue-section,
+    .occupancy-section,
+    .room-performance-section,
+    .room-analytics-section,
+    .booking-trends-section,
+    .bar-drink-intelligence,
+    .kitchen-top-items
+  ) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Section titles: Fraunces 18px with an icon bubble on the right. */
+:is(
+    .lodging-section-heading,
+    .occupancy-section-heading,
+    .room-performance-heading,
+    .room-analytics-heading,
+    .booking-trends-heading,
+    .bar-section-heading,
+    .kitchen-section-heading,
+    .bar-panel__header,
+    .kitchen-panel__header,
+    .reports-panel__header
+  ) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+:is(
+    .lodging-section-heading,
+    .occupancy-section-heading,
+    .room-performance-heading,
+    .room-analytics-heading,
+    .booking-trends-heading,
+    .bar-section-heading,
+    .kitchen-section-heading,
+    .bar-panel__header,
+    .kitchen-panel__header,
+    .reports-panel__header
+  )
+  > div:first-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+:is(
+    .lodging-section-heading,
+    .occupancy-section-heading,
+    .room-performance-heading,
+    .room-analytics-heading,
+    .booking-trends-heading,
+    .bar-section-heading,
+    .kitchen-section-heading,
+    .bar-panel__header,
+    .kitchen-panel__header,
+    .reports-panel__header
+  )
+  h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+:is(
+    .lodging-section-heading,
+    .occupancy-section-heading,
+    .room-performance-heading,
+    .room-analytics-heading,
+    .booking-trends-heading,
+    .bar-section-heading,
+    .kitchen-section-heading,
+    .bar-panel__header,
+    .kitchen-panel__header
+  )
+  p:not(.bar-eyebrow):not(.kitchen-eyebrow) {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted-strong);
+}
+
+/* Small uppercase eyebrow above a section title. */
+.lodging-section-eyebrow,
+.occupancy-eyebrow,
+.room-performance-eyebrow,
+.room-analytics-eyebrow,
+.booking-trends-eyebrow,
+.bar-eyebrow,
+.kitchen-eyebrow,
+.reports-panel__header > div:first-child > span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--sage-text);
+}
+
+/* Period / status chips that sit in a section heading. */
+.lodging-period-badge,
+.occupancy-period-badge,
+.room-analytics-period,
+.room-performance-status,
+.booking-trends-period,
+.lodging-chart-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lodging-chart-status {
+  margin-left: 0;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+}
+
+.lodging-chart-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+@media (max-width: 699px) {
+  .lodging-period-badge,
+  .occupancy-period-badge,
+  .room-analytics-period,
+  .booking-trends-period {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   KPI cards: label, big Fraunces number, small note
+===================================================================== */
+
+.lodging-kpi-grid,
+.bar-kpi-grid,
+.kitchen-kpi-grid,
+.reports-kpi-grid,
+.reports-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lodging-revenue-summary-grid,
+.occupancy-summary-grid,
+.room-performance-overview-grid,
+.booking-trends-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .lodging-kpi-grid,
+  .lodging-revenue-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bar-kpi-grid,
+  .kitchen-kpi-grid,
+  .reports-kpi-grid,
+  .reports-type-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .occupancy-summary-grid,
+  .room-performance-overview-grid,
+  .booking-trends-summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The card itself: a container, so numbers can scale with the card. */
+:is(
+    .stat-card,
+    .lodging-revenue-summary-card,
+    .occupancy-summary-card,
+    .room-performance-overview-card,
+    .booking-trends-summary-card,
+    .bar-kpi-card,
+    .kitchen-kpi-card,
+    .reports-kpi-card,
+    .report-type-card
+  ) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  container-type: inline-size;
+}
+
+.bar-kpi-card--featured,
+.kitchen-kpi-card--featured {
+  background: var(--sage-soft);
+}
+
+.bar-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kitchen-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bar-kpi-card__icon,
+.kitchen-kpi-card__icon,
+.reports-kpi-icon,
+.lodging-summary-icon,
+.occupancy-summary-icon,
+.room-performance-overview-icon,
+.booking-trends-icon,
+.booking-value-icon,
+.room-performance-icon,
+.room-analytics-icon,
+.room-analytics-summary-icon,
+.room-performance-insight-icon,
+.bar-panel__icon,
+.kitchen-panel__icon,
+.bar-insight-banner__icon,
+.kitchen-insight-banner__icon,
+.room-analytics-attention-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+}
+
+.report-type-card > svg {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+}
+
+/* Labels */
+.chart-label,
+.bar-kpi-card__content > p,
+.kitchen-kpi-card__content > p,
+.reports-kpi-card span,
+.report-type-card span,
+.lodging-revenue-summary-card span,
+.occupancy-summary-card span,
+.room-performance-overview-card span,
+.booking-trends-summary-card span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+/* Big numbers */
+.stat-card h2,
+.bar-kpi-card__content h2,
+.kitchen-kpi-card__content h2,
+.reports-kpi-card strong,
+.report-type-card strong,
+.lodging-revenue-summary-card strong,
+.occupancy-summary-card strong,
+.room-performance-overview-card strong,
+.booking-trends-summary-card strong {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 12cqi, 28px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.reports-kpi-card strong,
+.report-type-card strong,
+.lodging-revenue-summary-card strong,
+.occupancy-summary-card strong,
+.room-performance-overview-card strong,
+.booking-trends-summary-card strong {
+  display: block;
+}
+
+/* Notes under a number */
+.bar-kpi-card__content > span,
+.kitchen-kpi-card__content > span,
+.reports-kpi-card small,
+.report-type-card small,
+.lodging-revenue-summary-card small,
+.occupancy-summary-card small,
+.room-performance-overview-card small,
+.booking-trends-summary-card small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted-strong);
+}
+
+:is(
+    .reports-kpi-card,
+    .report-type-card,
+    .lodging-revenue-summary-card,
+    .occupancy-summary-card,
+    .room-performance-overview-card,
+    .booking-trends-summary-card
+  )
+  > div:last-child,
+.report-type-card > div {
+  min-width: 0;
+}
+
+/* Trend badges (Bar, Kitchen) */
+.bar-trend,
+.kitchen-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.bar-trend--positive,
+.kitchen-trend--positive {
+  background: var(--sage-soft);
+  color: var(--sage-text);
+}
+
+.bar-trend--negative,
+.kitchen-trend--negative {
+  background: rgba(185, 64, 47, 0.1);
+  color: var(--danger);
+}
+
+.bar-trend--neutral,
+.kitchen-trend--neutral {
+  background: var(--track);
+  color: var(--muted-strong);
+}
+
+/* Trend words in Lodging and Reports */
+.lodging-trend-increase,
+.occupancy-trend-increase,
+.booking-trend-increase,
+.positive {
+  color: var(--sage-text);
+}
+
+.lodging-trend-decrease,
+.occupancy-trend-decrease,
+.booking-trend-decrease,
+.negative {
+  color: var(--danger);
+}
+
+.lodging-trend-stable,
+.occupancy-trend-stable,
+.booking-trend-stable,
+.neutral {
+  color: var(--muted-strong);
+}
+
+.positive,
+.negative,
+.neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   Lodging
+===================================================================== */
+
+.lodging-revenue-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lodging-chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lodging-chart-header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lodging-chart-header > div:first-child span {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+.lodging-chart-header > div:first-child strong {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lodging-chart-header > div:first-child small {
+  font-size: 12.5px;
+  color: var(--muted-strong);
+}
+
+.lodging-chart-container {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  min-height: 220px;
+  color: var(--sage);
+}
+
+.lodging-empty-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.lodging-empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.lodging-empty-state p {
+  max-width: 36ch;
+  font-size: 13.5px;
+  color: var(--muted-strong);
+}
+
+.lodging-chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--card);
+  box-shadow: 0 8px 20px rgba(35, 41, 31, 0.28);
+}
+
+.lodging-chart-tooltip span {
+  font-size: 12px;
+  color: rgba(251, 249, 244, 0.82);
+}
+
+.lodging-chart-tooltip strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+/* Occupancy */
+.occupancy-insight-card,
+.booking-insight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.occupancy-insight-card h3,
+.booking-insight-card h3,
+.room-analytics-attention h3,
+.room-performance-room h3,
+.room-analytics-room h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.occupancy-insight-card > div:first-child > span,
+.booking-insight-card > span,
+.room-analytics-attention span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sage-text);
+}
+
+.occupancy-insight-card p,
+.booking-insight-card p,
+.room-analytics-attention p {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+@media (min-width: 900px) {
+  .occupancy-insight-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .occupancy-insight-card > div:first-child {
+    flex: 1;
+  }
+
+  .occupancy-progress-area {
+    flex: 0 0 38%;
+  }
+}
+
+.occupancy-progress-header,
+.room-performance-progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+
+.occupancy-progress-header strong,
+.room-performance-progress-header strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.occupancy-progress-track,
+.room-performance-progress-track,
+.room-analytics-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.occupancy-progress-fill,
+.room-performance-progress-fill,
+.room-analytics-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sage);
+}
+
+/* Room performance and room analytics cards */
+.room-performance-grid,
+.room-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 760px) {
+  .room-performance-grid,
+  .room-analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .room-performance-grid,
+  .room-analytics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.room-performance-card,
+.room-analytics-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.room-performance-card-top,
+.room-analytics-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.room-performance-room,
+.room-analytics-room {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.room-performance-room span,
+.room-analytics-room span,
+.room-performance-revenue > span,
+.room-performance-metrics span,
+.room-analytics-primary span,
+.room-analytics-revenue-grid span,
+.room-analytics-occupancy-header span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted-strong);
+}
+
+.room-performance-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.room-performance-badge,
+.room-analytics-room-count {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.room-performance-revenue strong,
+.room-analytics-primary strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.room-performance-revenue small,
+.room-analytics-primary small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted-strong);
+}
+
+.room-performance-metrics,
+.room-analytics-revenue-grid,
+.room-analytics-primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.room-performance-metrics > div,
+.room-analytics-revenue-grid > div {
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.room-performance-metrics strong,
+.room-analytics-revenue-grid strong,
+.room-analytics-occupancy-header strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.room-analytics-occupancy-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.room-analytics-occupancy-header > div:last-child {
+  text-align: right;
+}
+
+/* Insight rows: icon on the left, text on the right */
+.room-performance-insights,
+.room-analytics-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .room-analytics-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .room-performance-insights {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .room-analytics-summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.room-performance-insights > article,
+.room-analytics-summary-card,
+.booking-value-card,
+.room-analytics-attention {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.room-performance-insights > article span,
+.room-analytics-summary-card span,
+.booking-value-card span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+.room-performance-insights > article strong,
+.room-analytics-summary-card strong,
+.booking-value-card strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.room-performance-insights > article p,
+.room-analytics-summary-card p,
+.booking-value-card p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+.room-analytics-attention {
+  padding: 16px 18px;
+  border: 1px solid rgba(168, 116, 26, 0.45);
+  border-radius: var(--radius-card);
+  background: rgba(168, 116, 26, 0.09);
+}
+
+.room-analytics-attention-icon {
+  background: rgba(168, 116, 26, 0.16);
+  color: var(--warn-text);
+}
+
+.room-analytics-attention span {
+  color: var(--warn-text);
+}
+
+.booking-trends-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .booking-trends-detail-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+.booking-trends-chart-placeholder {
+  padding: 22px 18px;
+  border: 1px dashed var(--card-border);
+  border-radius: var(--radius-card);
+  background: transparent;
+}
+
+.booking-trends-chart-placeholder span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sage-text);
+}
+
+.booking-trends-chart-placeholder h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.booking-trends-chart-placeholder p {
+  margin-top: 6px;
+  max-width: 62ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+/* Lodging loading and error states */
+.lodging-revenue-loading,
+.occupancy-loading-grid,
+.room-analytics-loading-grid,
+.booking-trends-loading-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lodging-loading-card,
+.occupancy-loading-card,
+.room-analytics-loading-card,
+.booking-trends-loading-card {
+  min-height: 110px;
+  border-color: transparent;
+  background: var(--track);
+  box-shadow: none;
+}
+
+.lodging-loading-chart {
+  grid-column: 1 / -1;
+  min-height: 260px;
+  border-color: transparent;
+  background: var(--track);
+  box-shadow: none;
+}
+
+.lodging-revenue-error,
+.occupancy-error,
+.room-performance-error,
+.room-analytics-error,
+.booking-trends-error {
+  border-color: rgba(185, 64, 47, 0.35);
+  background: rgba(185, 64, 47, 0.06);
+}
+
+.lodging-revenue-error strong,
+.occupancy-error strong,
+.room-performance-error strong,
+.room-analytics-error strong,
+.booking-trends-error strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--danger);
+}
+
+.chart-error {
+  color: var(--danger);
+}
+
+.state-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* =====================================================================
+   Bar and Kitchen (identical structure)
+===================================================================== */
+
+.contribution {
+  display: grid;
+  gap: 10px;
+}
+
+.contribution__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contribution__head span {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+.contribution__head strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.contribution__bar,
+.bar-performance-row__bar,
+.kitchen-performance-row__bar,
+.bar-drink-card__progress,
+.kitchen-menu-inspector__progress,
+.kitchen-top-item-card__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.contribution__bar > span,
+.bar-performance-row__bar > span,
+.kitchen-performance-row__bar > span,
+.bar-drink-card__progress > span,
+.kitchen-menu-inspector__progress > span,
+.kitchen-top-item-card__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sage);
+}
+
+.contribution p {
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+
+.bar-overview-grid,
+.kitchen-overview-grid,
+.bar-drink-leaders-grid,
+.kitchen-menu-leaders-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .bar-overview-grid,
+  .kitchen-overview-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 700px) {
+  .bar-drink-leaders-grid,
+  .kitchen-menu-leaders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .bar-drink-leaders-grid,
+  .kitchen-menu-leaders-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.bar-panel,
+.kitchen-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Performance rows */
+.bar-performance-list,
+.kitchen-performance-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.bar-performance-row,
+.kitchen-performance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--card-border);
+}
+
+.bar-performance-row > div:first-child span,
+.kitchen-performance-row > div:first-child span,
+.bar-performance-row__comparison span,
+.kitchen-performance-row__comparison span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted-strong);
+}
+
+.bar-performance-row strong,
+.kitchen-performance-row strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-performance-row__comparison,
+.kitchen-performance-row__comparison {
+  text-align: right;
+}
+
+.bar-performance-row__bar,
+.kitchen-performance-row__bar {
+  flex: 1;
+  max-width: 50%;
+}
+
+/* Efficiency / snapshot panel */
+.bar-efficiency-score,
+.kitchen-efficiency-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bar-efficiency-score__ring,
+.kitchen-efficiency-score__ring {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 6px solid var(--sage-soft);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.bar-efficiency-score__ring span,
+.kitchen-efficiency-score__ring span {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sage-text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.bar-efficiency-score strong,
+.kitchen-efficiency-score strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bar-efficiency-score p,
+.kitchen-efficiency-score p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted-strong);
+}
+
+.bar-efficiency-stats,
+.kitchen-efficiency-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+
+.bar-efficiency-stats span,
+.kitchen-efficiency-stats span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.bar-efficiency-stats strong,
+.kitchen-efficiency-stats strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 5vw, 20px);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Leader cards (highest revenue, most sold, ...) */
+.bar-leader-card,
+.kitchen-menu-leader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bar-leader-card strong,
+.kitchen-menu-leader strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.bar-leader-card span,
+.kitchen-menu-leader span {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sage-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-leader-card p,
+.kitchen-menu-leader p,
+.bar-empty-copy,
+.kitchen-empty-copy {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted-strong);
+}
+
+/* Drink cards (Bar) */
+.bar-drink-grid,
+.kitchen-top-items-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .bar-drink-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kitchen-top-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .bar-drink-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bar-drink-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bar-drink-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bar-drink-card__label,
+.kitchen-top-item-card__content > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sage-text);
+}
+
+.bar-drink-card h3,
+.kitchen-top-item-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.bar-drink-card__share {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bar-drink-card__revenue span,
+.bar-drink-card__stats span,
+.bar-drink-card__contribution span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.bar-drink-card__revenue strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.bar-drink-card__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bar-drink-card__stats > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.bar-drink-card__stats strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-drink-card__contribution > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.bar-drink-card__contribution strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kitchen top items: ranked rows, like the Overview's favourites */
+.kitchen-top-item-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+
+.kitchen-top-item-card__rank {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-top-item-card__bar,
+.kitchen-top-item-card__metrics {
+  grid-column: 1 / -1;
+}
+
+.kitchen-top-item-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kitchen-top-item-card__metrics span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.kitchen-top-item-card__metrics strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty states inside Bar and Kitchen */
+.bar-drink-empty,
+.kitchen-menu-empty,
+.kitchen-search-placeholder,
+.kitchen-search-no-results,
+.reports-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 18px;
+  border: 1px dashed var(--card-border);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.bar-drink-empty svg,
+.kitchen-menu-empty svg,
+.kitchen-search-placeholder svg,
+.kitchen-search-no-results svg,
+.reports-empty svg {
+  color: var(--sage);
+}
+
+.bar-drink-empty h3,
+.kitchen-menu-empty h3,
+.kitchen-search-placeholder h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.bar-drink-empty p,
+.kitchen-menu-empty p,
+.kitchen-search-placeholder p,
+.kitchen-search-no-results p,
+.reports-empty p {
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+.kitchen-search-placeholder > span {
+  font-size: 12.5px;
+  color: var(--sage-text);
+}
+
+/* Charts */
+.bar-daily-trend,
+.kitchen-daily-trend,
+.kitchen-menu-chart-section,
+.bar-drink-ranking,
+.kitchen-menu-search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bar-daily-chart,
+.kitchen-daily-chart {
+  width: 100%;
+  height: 300px;
+  min-height: 220px;
+}
+
+/* Kitchen: menu search and item inspector */
+.kitchen-menu-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 6px 0 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.kitchen-menu-search > svg {
+  flex: none;
+  color: var(--sage-text);
+}
+
+.kitchen-menu-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.kitchen-menu-search input:focus-visible {
+  outline: none;
+}
+
+.kitchen-menu-search:focus-within {
+  outline: 3px solid var(--sage);
+  outline-offset: 2px;
+}
+
+.kitchen-menu-search__clear,
+.kitchen-menu-inspector__header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+
+.kitchen-menu-search__clear:hover,
+.kitchen-menu-inspector__header button:hover {
+  background: var(--sage-soft);
+}
+
+.kitchen-search-results {
+  display: flex;
+  flex-direction: column;
+}
+
+.kitchen-search-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.kitchen-search-result:hover {
+  background: var(--sage-soft);
+}
+
+.kitchen-search-result strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-search-result span {
+  font-size: 12.5px;
+  color: var(--muted-strong);
+}
+
+.kitchen-search-result__revenue {
+  flex: none;
+  text-align: right;
+}
+
+.kitchen-menu-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--sage-soft);
+}
+
+.kitchen-menu-inspector__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kitchen-menu-inspector__header h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-menu-inspector__header p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--muted-strong);
+}
+
+.kitchen-menu-inspector__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .kitchen-menu-inspector__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+.kitchen-menu-inspector__featured {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kitchen-menu-inspector__featured > span,
+.kitchen-menu-inspector__stats span {
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.kitchen-menu-inspector__featured > strong {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7vw, 30px);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.kitchen-menu-inspector__featured > p {
+  font-size: 13.5px;
+  color: var(--muted-strong);
+}
+
+.kitchen-menu-inspector__progress {
+  background: rgba(79, 122, 88, 0.18);
+}
+
+.kitchen-menu-inspector__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 900px) {
+  .kitchen-menu-inspector__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kitchen-menu-inspector__stats > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.kitchen-menu-inspector__stats strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-menu-inspector__stats small {
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+/* Closing "executive insight" banner */
+.bar-insight-banner,
+.kitchen-insight-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--sage-soft);
+}
+
+.bar-insight-banner h2,
+.kitchen-insight-banner h2 {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.bar-insight-banner p:not(.bar-eyebrow),
+.kitchen-insight-banner p:not(.kitchen-eyebrow) {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted-strong);
+}
+
+.bar-insight-banner__icon,
+.kitchen-insight-banner__icon {
+  background: var(--card);
+}
+
+/* Alerts and error cards */
+.bar-inline-alert,
+.kitchen-inline-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid rgba(168, 116, 26, 0.45);
+  border-radius: 16px;
+  background: rgba(168, 116, 26, 0.09);
+  font-size: 14px;
+}
+
+.bar-inline-alert button,
+.kitchen-inline-alert button {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sage);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bar-error,
+.kitchen-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  border-color: rgba(185, 64, 47, 0.35);
+}
+
+.bar-error > svg,
+.kitchen-error > svg {
+  color: var(--danger);
+}
+
+.bar-error > div,
+.kitchen-error > div {
+  flex: 1;
+  min-width: 200px;
+}
+
+.bar-error h1,
+.kitchen-error h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.bar-error p:not(.bar-eyebrow),
+.kitchen-error p:not(.kitchen-eyebrow) {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted-strong);
+}
+
+/* =====================================================================
+   Reports
+===================================================================== */
+
+.reports-kpi-card small.positive,
+.reports-kpi-card small.negative {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.reports-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 1000px) {
+  .reports-content-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .reports-panel--wide {
+    grid-column: span 2;
+  }
+}
+
+.reports-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.reports-panel > .reports-panel__header + .reports-chart,
+.reports-panel > .reports-panel__header + .reports-table-wrap {
+  margin-top: 0;
+}
+
+.reports-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--muted-strong);
+}
+
+.reports-chart-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.reports-chart-legend span:nth-child(2)::before {
+  background: var(--terra);
+}
+
+.reports-chart,
+.reports-chart--small {
+  width: 100%;
+  height: 300px;
+  min-height: 220px;
+}
+
+.reports-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reports-summary-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.reports-summary-item > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sage-soft);
+  color: var(--sage-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reports-summary-item p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Tables */
+.reports-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.reports-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted-strong);
+}
+
+.reports-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.reports-table td strong {
+  font-weight: 600;
+}
+
+.reports-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.reports-table-empty {
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--muted-strong);
+}
+
+/*
+ * Phone: both tables (5 and 7 columns) become stacked mini-cards, one per
+ * row, with the label on the left and the value on the right.
+ */
+@media (max-width: 699px) {
+  .reports-table-wrap {
+    overflow-x: visible;
+  }
+
+  .reports-table,
+  .reports-table tbody,
+  .reports-table tr,
+  .reports-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .reports-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .reports-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reports-table tr {
+    padding: 8px 14px;
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    background: var(--bg);
+  }
+
+  .reports-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--card-border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .reports-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .reports-table td::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 12.5px;
+    color: var(--muted-strong);
+    white-space: normal;
+    text-align: left;
+  }
+
+  .reports-table td[data-label="Department"],
+  .reports-table td[data-label="Room type"] {
+    padding-top: 6px;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .reports-table td[data-label="Department"]::before,
+  .reports-table td[data-label="Room type"]::before {
+    display: none;
+  }
+
+  .reports-table td.reports-table-empty {
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .reports-table td.reports-table-empty::before {
+    display: none;
+  }
+}
+
+/* Reports loading / error card */
+.reports-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.reports-state-card h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.reports-state-card > svg {
+  color: var(--sage);
+}
+
+.reports-state-card--error {
+  border-color: rgba(185, 64, 47, 0.35);
+}
+
+.reports-state-card--error > svg {
+  color: var(--danger);
+}
+
+/* =====================================================================
+   Charts (Recharts), shared
+===================================================================== */
+
+:is(.lodging-page, .bar-page, .kitchen-page, .reports-page)
+  .recharts-wrapper {
+  font-family: var(--font-body);
+}
+
+:is(.lodging-page, .bar-page, .kitchen-page, .reports-page)
+  .recharts-legend-item-text {
+  color: var(--ink) !important;
+  font-size: 12px;
+}
+
+/* =====================================================================
+   Skeleton cards (first load)
+===================================================================== */
+
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .sk-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sk-card .skeleton + .skeleton {
+  margin-top: 14px;
+}
+
+/* =====================================================================
+   Motion (progressive enhancement)
+===================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-spinning,
+  .reports-state-card > svg:only-child {
+    animation: pg-spin 1s linear infinite;
+  }
+
+  .pg-btn,
+  .period-select,
+  .kitchen-search-result {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  @keyframes pg-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* =====================================================================
+   Print / Save PDF (Reports)
+===================================================================== */
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .skip-link,
+  .topbar,
+  .shell-top,
+  .shell-bar,
+  .shell-rail,
+  .tab-bar,
+  .pg-head__actions {
+    display: none !important;
+  }
+
+  .shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .shell-main {
+    padding-bottom: 0;
+  }
+
+  .reports-panel,
+  .reports-kpi-card,
+  .report-type-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .reports-content-grid,
+  .reports-kpi-grid,
+  .reports-type-grid {
+    break-inside: avoid;
+  }
+}
+
+/* Reports line chart: the dot legend in the header is the one legend. */
+.reports-chart .recharts-legend-wrapper {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .reports-panel__header {
+    flex-wrap: wrap;
+  }
+
+  .reports-chart-legend {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Lodging: breathing room between the analysis sections. */
+.lodging-page > section + section {
+  margin-top: 16px;
+}
+
+/* =====================================================================
+   "Since 1 Jan" card
+===================================================================== */
+
+.ytd-card {
+  display: grid;
+  gap: 4px;
+  container-type: inline-size;
+}
+
+.ytd-card__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sage-text);
+}
+
+.ytd-card__amount {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 9cqi, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.ytd-card__caption {
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+
+.ytd-card__note {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--muted-strong);
+}
+
+.ytd-card__parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 12px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+
+.ytd-card__part {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ytd-card__part dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+.ytd-card__part dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ytd-card__part dd.ytd-card__note {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+/* =====================================================================
+   Ranking donut (Kitchen items, Bar drinks)
+===================================================================== */
+
+.rank-section {
+  display: block;
+}
+
+.rank-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.rank-donut__chart {
+  position: relative;
+  flex: none;
+  width: 160px;
+  height: 160px;
+}
+
+.rank-donut__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rank-donut__seg {
+  cursor: pointer;
+  transform-origin: 90px 90px;
+  transform-box: view-box;
+}
+
+.rank-donut__seg.is-dim {
+  opacity: 0.45;
+}
+
+.rank-donut__seg.is-active {
+  transform: scale(1.035);
+}
+
+.rank-donut__centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 28%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.rank-donut__name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted-strong);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rank-donut__amount {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.rank-donut__share {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sage-text);
+}
+
+.rank-donut__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-donut__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.rank-donut__row:hover,
+.rank-donut__row.is-active {
+  background: var(--sage-soft);
+}
+
+.rank-donut__row:focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: -2px;
+}
+
+.rank-donut__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.rank-donut__row-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.rank-donut__row-value,
+.rank-donut__row-share {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rank-donut__row-value {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rank-donut__row-share {
+  min-width: 3.6em;
+  text-align: right;
+  color: var(--muted-strong);
+}
+
+@media (min-width: 700px) {
+  .rank-donut {
+    flex-direction: row;
+    gap: 32px;
+  }
+
+  .rank-donut__chart {
+    width: 180px;
+    height: 180px;
+  }
+
+  .rank-donut__legend {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rank-donut__seg {
+    transition: transform 160ms ease;
+  }
+
+  .rank-donut__svg {
+    animation: rank-donut-in 520ms ease-out both;
+  }
+
+  @keyframes rank-donut-in {
+    from {
+      transform: rotate(-24deg) scale(0.94);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+}
+
+.stat-card__sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted-strong);
+}
+
+.lodging-chart-header > div:first-child small.lodging-ytd-note {
+  font-style: italic;
+}
+
+.ytd-card--reports {
+  /* Reports: one wide card above the KPI grid. */
+  width: 100%;
+}
+
+@media (min-width: 700px) {
+  .rank-donut {
+    justify-content: center;
+  }
+
+  .rank-donut__legend {
+    max-width: 560px;
+  }
+}

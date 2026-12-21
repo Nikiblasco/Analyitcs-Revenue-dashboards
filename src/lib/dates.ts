@@ -83,6 +83,23 @@ export function daysInclusive(start: YMD, end: YMD): number {
   return Math.max(1, Math.round((endUtc - startUtc) / 86_400_000) + 1);
 }
 
+/**
+ * THE day count for a period given as two "YYYY-MM-DD" strings, both days
+ * included ("2026-12-01" to "2026-12-21" is 21). Plain calendar arithmetic
+ * on year / month / day numbers (UTC only to count days), so the device
+ * time zone and daylight saving can never shift it. 0 when either date is
+ * invalid. Every page that needs "days in the period" uses this.
+ */
+export function periodDayCount(
+  start: string | undefined | null,
+  end: string | undefined | null,
+): number {
+  const from = parseYmd(start);
+  const to = parseYmd(end);
+
+  return from && to ? daysInclusive(from, to) : 0;
+}
+
 /** { 2026, 12, 12 } -> "Dec 12" */
 export function formatShortDate(date: YMD): string {
   return `${MONTHS_SHORT[date.month - 1]} ${date.day}`;

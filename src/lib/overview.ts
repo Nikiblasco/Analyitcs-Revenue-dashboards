@@ -39,7 +39,18 @@ export type DayPoint = {
   /** percent 0-100 */
   occupancy: number;
   averageRate: number;
+  roomNights: number;
   fullHouse: boolean;
+};
+
+export type LatestRecord = {
+  /** Unique key: date + department. */
+  key: string;
+  department: "lodging" | "kitchen" | "bar";
+  description: string;
+  /** "Dec 20" */
+  dateLabel: string;
+  amount: number;
 };
 
 export type RankedRow = {
@@ -67,6 +78,12 @@ export type OverviewModel = {
   nightsBooked: number;
   nightsAvailable: number;
   nightsVacant: number;
+  /** nightsBooked / nightsAvailable x 100 (0 when the period is unknown). */
+  nightsPercent: number;
+  /** nightsBooked / days, never above the number of rooms. */
+  averageRooms: number;
+  /** The day with the most room-nights (null when none is above 0). */
+  fullestNight: { rooms: number; ymd: YMD } | null;
 
   /** One entry per day, or null when the API did not send dailyRevenue. */
   daily: DayPoint[] | null;
@@ -77,6 +94,12 @@ export type OverviewModel = {
   roomTypes: RankedRow[];
   kitchenFavourites: RankedRow[];
   barBestSellers: RankedRow[];
+
+  /**
+   * Up to 5 rows from the 3 most recent days that had revenue. Empty when
+   * the API did not send dailyRevenue (the card is then hidden).
+   */
+  latestRecords: LatestRecord[];
 
   /** Share of food & drink, 0-100. Both 0 when there are no sales. */
   barShare: number;
@@ -113,6 +136,7 @@ function toDayPoint(point: DailyRevenuePoint): DayPoint | null {
     food: kitchen + bar,
     occupancy,
     averageRate: num(point.averageDailyRate),
+    roomNights: num(point.roomNights),
     fullHouse: occupancy >= 99.995,
   };
 }
@@ -133,6 +157,92 @@ function bestDayOf(daily: DayPoint[] | null): DayPoint | null {
   return best;
 }
 
+const LATEST_DAYS = 3;
+const LATEST_ROWS = 5;
+
+/**
+ * The most recent days with any revenue (newest first), one row per
+ * department that has a value above 0: Lodging, Kitchen, Bar. Built only
+ * from the daily series; nothing else is invented.
+ */
+function latestRecordsOf(daily: DayPoint[] | null): LatestRecord[] {
+  if (!daily) {
+    return [];
+  }
+
+  const recentDays = [...daily]
+    .reverse()
+    .filter((day) => day.lodging > 0 || day.kitchen > 0 || day.bar > 0)
+    .slice(0, LATEST_DAYS);
+
+  const rows: LatestRecord[] = [];
+
+  for (const day of recentDays) {
+    if (day.lodging > 0) {
+      rows.push({
+        key: `${day.date}-lodging`,
+        department: "lodging",
+        description:
+          day.roomNights > 0
+            ? `${day.roomNights} ${day.roomNights === 1 ? "room-night" : "room-nights"}`
+            : "Lodging",
+        dateLabel: day.label,
+        amount: day.lodging,
+      });
+    }
+
+    if (day.kitchen > 0) {
+      rows.push({
+        key: `${day.date}-kitchen`,
+        department: "kitchen",
+        description: "Kitchen sales",
+        dateLabel: day.label,
+        amount: day.kitchen,
+      });
+    }
+
+    if (day.bar > 0) {
+      rows.push({
+        key: `${day.date}-bar`,
+        department: "bar",
+        description: "Bar sales",
+        dateLabel: day.label,
+        amount: day.bar,
+      });
+    }
+  }
+
+  return rows.slice(0, LATEST_ROWS);
+}
+
+/**
+ * The latest day in the daily series with any revenue above 0, as "Dec 20".
+ * Null when the series is missing or has no revenue.
+ */
+export function latestRecordDate(
+  daily: DailyRevenuePoint[] | null | undefined,
+): string | null {
+  if (!Array.isArray(daily)) {
+    return null;
+  }
+
+  let latest: DayPoint | null = null;
+
+  for (const point of daily) {
+    const day = toDayPoint(point);
+
+    if (
+      day &&
+      (day.total > 0 || day.lodging > 0 || day.kitchen > 0 || day.bar > 0) &&
+      (!latest || day.date > latest.date)
+    ) {
+      latest = day;
+    }
+  }
+
+  return latest ? latest.label : null;
+}
+
 export function buildOverviewModel(
   data: AnalyticsData | null | undefined,
   monthlyRevenue: MonthlyRevenue[] = [],
@@ -142,8 +252,13 @@ export function buildOverviewModel(
     return null;
   }
 
-  const start = parseYmd(data.period?.start ?? fallbackPeriod?.start);
-  const end = parseYmd(data.period?.end ?? fallbackPeriod?.end);
+  /*
+   * The period we asked for is the one source of truth for the day count
+   * (it is also what the date pill and every other page use). The period
+   * echoed back inside the API response is only a fallback.
+   */
+  const start = parseYmd(fallbackPeriod?.start ?? data.period?.start);
+  const end = parseYmd(fallbackPeriod?.end ?? data.period?.end);
 
   const period =
     start && end
@@ -173,6 +288,14 @@ export function buildOverviewModel(
 
   const nightsVacant = Math.max(0, nightsAvailable - nightsBooked);
 
+  const nightsPercent =
+    nightsAvailable > 0 ? (nightsBooked / nightsAvailable) * 100 : 0;
+
+  const averageRooms =
+    period && period.days > 0
+      ? Math.min(TOTAL_ROOMS, nightsBooked / period.days)
+      : 0;
+
   const rawDaily = Array.isArray(data.dailyRevenue)
     ? data.dailyRevenue
     : null;
@@ -185,6 +308,17 @@ export function buildOverviewModel(
     : null;
 
   const daily = parsedDaily && parsedDaily.length > 0 ? parsedDaily : null;
+
+  let fullestNight: OverviewModel["fullestNight"] = null;
+
+  for (const day of daily ?? []) {
+    if (
+      day.roomNights > 0 &&
+      (!fullestNight || day.roomNights > fullestNight.rooms)
+    ) {
+      fullestNight = { rooms: day.roomNights, ymd: day.ymd };
+    }
+  }
 
   const roomTypes = (data.roomStats ?? [])
     .map((room) => ({
@@ -244,6 +378,9 @@ export function buildOverviewModel(
     nightsBooked,
     nightsAvailable,
     nightsVacant,
+    nightsPercent,
+    averageRooms,
+    fullestNight,
     daily,
     monthly: monthlyRevenue.map((item) => ({
       label: item.month,
@@ -253,6 +390,7 @@ export function buildOverviewModel(
     roomTypes,
     kitchenFavourites,
     barBestSellers,
+    latestRecords: latestRecordsOf(daily),
     barShare,
     kitchenShare,
     isEmpty,

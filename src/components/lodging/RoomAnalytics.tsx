@@ -4,6 +4,7 @@ import {
   Crown,
   Medal,
   TrendingUp,
+  LayoutGrid,
 } from "lucide-react";
 
 import { useAnalytics } from "../../context/AnalyticsContext";
@@ -95,6 +96,9 @@ export default function RoomAnalytics() {
               Loading room booking performance…
             </p>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <LayoutGrid size={19} />
+          </span>
         </div>
 
         <div className="room-analytics-loading-grid">
@@ -118,6 +122,9 @@ export default function RoomAnalytics() {
 
             <h2>Room Analytics</h2>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <LayoutGrid size={19} />
+          </span>
         </div>
 
         <div className="room-analytics-error">
@@ -147,6 +154,9 @@ export default function RoomAnalytics() {
               this period.
             </p>
           </div>
+        <span className="icon-bubble" aria-hidden="true">
+            <LayoutGrid size={19} />
+          </span>
         </div>
       </section>
     );
@@ -177,7 +187,10 @@ export default function RoomAnalytics() {
           {currentPeriod?.label ??
             "Selected period"}
         </div>
-      </div>
+      <span className="icon-bubble" aria-hidden="true">
+            <LayoutGrid size={19} />
+          </span>
+        </div>
 
       <div className="room-analytics-grid">
         {roomStats.map((room) => {
