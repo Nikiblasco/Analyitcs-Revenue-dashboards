@@ -99,13 +99,31 @@ export default function HeroOverview() {
   const roomBookings =
     mostBookedRoom?.monthlyBookings ?? 0;
 
-  const strongestFoodAndBeverageDepartment =
-    barRevenue >= kitchenRevenue ? "Bar" : "Kitchen";
-
   const strongestDepartmentRevenue = Math.max(
     barRevenue,
     kitchenRevenue,
   );
+
+  const hasFoodAndBeverageSales =
+    strongestDepartmentRevenue > 0;
+
+  // Treat amounts within half a kobo as equal so float
+  // rounding never invents a leader.
+  const isFoodAndBeverageTied =
+    Math.abs(barRevenue - kitchenRevenue) < 0.005;
+
+  const strongestFoodAndBeverageDepartment =
+    !hasFoodAndBeverageSales || isFoodAndBeverageTied
+      ? null
+      : barRevenue > kitchenRevenue
+        ? "Bar"
+        : "Kitchen";
+
+  const foodAndBeverageHeadline = !hasFoodAndBeverageSales
+    ? "No food and beverage sales recorded yet."
+    : strongestFoodAndBeverageDepartment === null
+      ? "Bar and Kitchen are tied"
+      : `${strongestFoodAndBeverageDepartment} is the leading department`;
 
   const reportingPeriod =
     currentPeriod?.label ?? "Current period";
@@ -205,10 +223,7 @@ export default function HeroOverview() {
         <div className="summary-item">
           <span>Food &amp; Beverage</span>
 
-          <strong>
-            {strongestFoodAndBeverageDepartment} is the
-            leading department
-          </strong>
+          <strong>{foodAndBeverageHeadline}</strong>
 
           <p>
             <BarChart3 size={15} />
