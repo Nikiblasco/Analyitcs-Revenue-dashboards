@@ -1,0 +1,81 @@
+# Builds the dashboard and publishes it to GitHub Pages at
+# https://analytics.luxarnahotel.com (custom domain, served from the root).
+#
+# Needs one repository VARIABLE (Settings > Secrets and variables > Actions >
+# Variables): VITE_ANALYTICS_API_URL, the full https address of the hotel's
+# analytics endpoint. It is not a secret: it is visible in the browser.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one is allowed to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_ANALYTICS_API_URL: ${{ vars.VITE_ANALYTICS_API_URL }}
+      # The custom domain serves the app from the root.
+      VITE_BASE: /
+    steps:
+      - name: Check the API address
+        run: |
+          if [ -z "$VITE_ANALYTICS_API_URL" ]; then
+            echo "::error::The repository variable VITE_ANALYTICS_API_URL is missing. Add it under Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
+          case "$VITE_ANALYTICS_API_URL" in
+            *localhost*|*127.0.0.1*)
+              echo "::error::VITE_ANALYTICS_API_URL points to this computer (localhost). Use the live hotel address."
+              exit 1 ;;
+            https://*/api/analytics) ;;
+            *)
+              echo "::error::VITE_ANALYTICS_API_URL must start with https:// and end with /api/analytics."
+              exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc -b
+
+      - name: Build
+        run: npm run build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
