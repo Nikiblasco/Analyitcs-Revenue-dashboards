@@ -30,7 +30,7 @@ function Brand() {
  *   tablet (700-1099)     header row, hero banner, pill nav
  *   phone (under 700)     header row, hero card, floating tab bar
  *
- * Every other page (Lodging, Bar, Kitchen, Reports):
+ * Every other page (Lodging, Bar, Kitchen, Stock, Reports):
  *   tablet and desktop    compact top bar (wordmark, pill nav, date, avatar),
  *                         content centred at about 1200px
  *   phone                 header row and floating tab bar, as on the Overview

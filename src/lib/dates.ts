@@ -161,3 +161,33 @@ export function formatRangeSpoken(start: YMD, end: YMD): string {
 
   return `${formatDayMonth(start)} to ${formatDayMonth(end)}`;
 }
+
+const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** { 2025, 12, 20 } -> "20 Dec" */
+export function formatDayShortMonth(date: YMD): string {
+  return `${date.day} ${MONTHS_SHORT[date.month - 1]}`;
+}
+
+/**
+ * { 2025, 12, 20 } -> "Sat 20 Dec". The year is added when it is not the
+ * year of `today`, so an old date cannot be mistaken for a recent one.
+ */
+export function formatWeekdayDate(date: YMD, today: YMD): string {
+  // UTC on both sides, so the device time zone cannot shift the weekday.
+  const weekday = new Date(
+    Date.UTC(date.year, date.month - 1, date.day),
+  ).getUTCDay();
+
+  const text = `${WEEKDAYS_SHORT[weekday]} ${formatDayShortMonth(date)}`;
+
+  return date.year === today.year ? text : `${text} ${date.year}`;
+}
+
+/** Whole calendar days from one date to a later one (negative if earlier). */
+export function daysBetween(from: YMD, to: YMD): number {
+  const fromUtc = Date.UTC(from.year, from.month - 1, from.day);
+  const toUtc = Date.UTC(to.year, to.month - 1, to.day);
+
+  return Math.round((toUtc - fromUtc) / 86_400_000);
+}

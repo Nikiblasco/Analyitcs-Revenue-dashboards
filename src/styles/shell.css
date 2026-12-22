@@ -280,6 +280,7 @@
   color: var(--ink);
   font-size: 15px;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -302,6 +303,18 @@
 
 .shell--tablet .nav-pills {
   margin-bottom: 18px;
+}
+
+/* Overview on a small desktop: the photo rail leaves less room for six pills. */
+@media (min-width: 1100px) and (max-width: 1299px) {
+  .shell-bar .nav-pills ul {
+    gap: 4px;
+  }
+
+  .shell-bar .nav-pill {
+    padding: 0 10px;
+    font-size: 14px;
+  }
 }
 
 .nav-pill {

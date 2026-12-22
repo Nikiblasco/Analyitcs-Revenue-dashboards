@@ -1,13 +1,13 @@
 import { NavLink } from "react-router-dom";
 
-import { PRIMARY_NAV } from "../../nav";
+import { NAV_ITEMS } from "../../nav";
 
 /** Floating pill tab bar for phones. Links come from nav.ts. */
 export default function TabBar() {
   return (
     <nav className="tab-bar" aria-label="Main">
       <ul>
-        {PRIMARY_NAV.map((item) => {
+        {NAV_ITEMS.filter((item) => item.phoneTab).map((item) => {
           const Icon = item.icon;
 
           return (

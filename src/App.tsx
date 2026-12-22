@@ -5,12 +5,13 @@ import OfflineCard from "./components/shell/OfflineCard";
 import { useAnalytics } from "./context/AnalyticsContext";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import DashboardLayout from "./layout/DashboardLayout";
-import { PRIMARY_NAV, type PageKey } from "./nav";
+import { NAV_ITEMS, type PageKey } from "./nav";
 import Bar from "./pages/Bar";
 import Dashboard from "./pages/Dashboard";
 import Kitchen from "./pages/Kitchen";
 import Lodging from "./pages/Lodging";
 import Reports from "./pages/Reports";
+import Stock from "./pages/Stock";
 
 /* The page component of every route in nav.ts. */
 const PAGES: Record<PageKey, ComponentType> = {
@@ -18,6 +19,7 @@ const PAGES: Record<PageKey, ComponentType> = {
   lodging: Lodging,
   bar: Bar,
   kitchen: Kitchen,
+  stock: Stock,
   reports: Reports,
 };
 
@@ -43,7 +45,7 @@ function AppRoutes() {
 
   return (
     <Routes>
-      {PRIMARY_NAV.map((item) => {
+      {NAV_ITEMS.map((item) => {
         const Page = PAGES[item.page];
 
         return (

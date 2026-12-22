@@ -1,11 +1,14 @@
 import { LogOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
 
 import { GREETING_NAME } from "../../config";
 import { useAnalytics } from "../../context/AnalyticsContext";
 import { useAuth } from "../../context/AuthContext";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useMinuteTick } from "../../hooks/useMinuteTick";
 import { latestRecordDate } from "../../lib/overview";
+import { NAV_ITEMS } from "../../nav";
 
 /** "Mrs. Eguruanya" -> "E" (first letter of the last word). */
 function getInitial(name: string): string {
@@ -35,7 +38,8 @@ function describeAge(lastUpdated: number, now: Date): string {
 
 /*
  * Avatar menu: who is signed in, how fresh the records are, when the numbers
- * were last refreshed, and Log out.
+ * were last refreshed, and Log out. On phones it also links to the pages that
+ * have no slot in the tab bar (phoneTab: false in nav.ts).
  * The "Records up to date through" line comes from the latest day in the
  * daily series with revenue; it is hidden when there is no daily series.
  */
@@ -43,6 +47,7 @@ export default function AvatarMenu() {
   const { logout } = useAuth();
   const { currentPeriod, lastUpdated, refreshFailed } = useAnalytics();
   const now = useMinuteTick();
+  const isPhone = useBreakpoint() === "phone";
   const [open, setOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -112,6 +117,24 @@ export default function AvatarMenu() {
               </p>
             )}
           </div>
+
+          {isPhone &&
+            NAV_ITEMS.filter((item) => !item.phoneTab).map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <NavLink
+                  key={item.page}
+                  to={item.path}
+                  role="menuitem"
+                  className="avatar-item"
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {item.label}
+                </NavLink>
+              );
+            })}
 
           <button
             type="button"

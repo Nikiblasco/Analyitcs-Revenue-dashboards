@@ -1,11 +1,12 @@
 import App from "./App";
 import { AnalyticsProvider } from "./context/AnalyticsContext";
 import { useAuth } from "./context/AuthContext";
+import { StockProvider } from "./context/StockContext";
 import Login from "./pages/Login";
 
 /*
  * Without a token only the login screen is shown.
- * AnalyticsProvider mounts after login and unmounts on
+ * The data providers mount after login and unmount on
  * logout/expiry, which also drops the loaded data.
  */
 export default function AuthGate() {
@@ -17,7 +18,9 @@ export default function AuthGate() {
 
   return (
     <AnalyticsProvider>
-      <App />
+      <StockProvider>
+        <App />
+      </StockProvider>
     </AnalyticsProvider>
   );
 }

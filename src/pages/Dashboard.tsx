@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from "react";
 
+import BarStockCard from "../components/overview/BarStockCard";
 import FoodDrinkCard, {
   BarBestSellers,
   KitchenFavourites,
@@ -18,6 +19,7 @@ import RevenueCard from "../components/overview/RevenueCard";
 import RoomDonut from "../components/overview/RoomDonut";
 import StatTiles, { RateCard } from "../components/overview/StatTiles";
 import { useOverviewModel } from "../components/overview/useOverviewModel";
+import { useStock } from "../context/useStock";
 import { useBreakpoint } from "../hooks/useBreakpoint";
 import { hasIntroPlayed, markIntroPlayed } from "../lib/motion";
 
@@ -47,10 +49,13 @@ function Slot({
  * this page starts with the revenue card.
  *
  * Phone order:   revenue, 4 stat cards, room status, top room types,
- *                food & drink (with kitchen favourites), bar best sellers
+ *                food & drink (with kitchen favourites), bar best sellers,
+ *                latest records, bar stock
  * Desktop:       revenue + [room status, average rate]
  *                food & drink | top room types | kitchen favourites
- *                bar best sellers
+ *                bar best sellers | latest records | bar stock
+ *
+ * Latest records and bar stock are left out when there is nothing to show.
  */
 export default function Dashboard() {
   const breakpoint = useBreakpoint();
@@ -75,6 +80,18 @@ export default function Dashboard() {
   const hasLatest = (model?.latestRecords.length ?? 0) > 0;
   const isDesktop = breakpoint === "desktop";
 
+  // Null when there is no count, or while / when stock could not be loaded.
+  const { latest } = useStock();
+  const stock = latest?.asOf && latest.drinks.length > 0 ? latest : null;
+
+  // Bar best sellers leaves room for the cards that follow it.
+  const barArea =
+    isDesktop && hasLatest && stock
+      ? "bar-third"
+      : hasLatest || stock
+        ? "bar-half"
+        : "bar";
+
   let content: ReactNode;
 
   if (state.isInitialLoading) {
@@ -88,7 +105,13 @@ export default function Dashboard() {
       />
     );
   } else if (model.isEmpty) {
-    content = <OverviewMessage kind="empty" />;
+    // No sales yet this month says nothing about the stock: still show it.
+    content = (
+      <>
+        <OverviewMessage kind="empty" />
+        {stock && <BarStockCard stock={stock} />}
+      </>
+    );
   } else if (isDesktop) {
     content = (
       <div className="ov-grid">
@@ -118,13 +141,19 @@ export default function Dashboard() {
           <KitchenFavourites model={model} />
         </Slot>
 
-        <Slot area={hasLatest ? "bar-half" : "bar"} n={6}>
+        <Slot area={barArea} n={6}>
           <BarBestSellers model={model} />
         </Slot>
 
         {hasLatest && (
           <Slot area="latest" n={7}>
             <LatestRecords model={model} />
+          </Slot>
+        )}
+
+        {stock && (
+          <Slot area="stock" n={8}>
+            <BarStockCard stock={stock} />
           </Slot>
         )}
       </div>
@@ -152,13 +181,19 @@ export default function Dashboard() {
           <FoodDrinkCard model={model} nestKitchen />
         </Slot>
 
-        <Slot area={hasLatest ? "bar-half" : "bar"} n={5}>
+        <Slot area={barArea} n={5}>
           <BarBestSellers model={model} />
         </Slot>
 
         {hasLatest && (
           <Slot area="latest" n={6}>
             <LatestRecords model={model} />
+          </Slot>
+        )}
+
+        {stock && (
+          <Slot area="stock" n={7}>
+            <BarStockCard stock={stock} />
           </Slot>
         )}
       </div>

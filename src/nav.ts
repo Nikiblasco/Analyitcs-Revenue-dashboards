@@ -2,6 +2,7 @@ import {
   BedDouble,
   FileText,
   LayoutGrid,
+  Package,
   Utensils,
   Wine,
   type LucideIcon,
@@ -10,13 +11,13 @@ import {
 /*
  * The app's navigation lives here and only here.
  *
- * - PRIMARY_NAV feeds the pill navigation (tablet / desktop) and the phone
- *   tab bar. To put a "Stock" tab in place of "Reports" later, change this
- *   one array (and add the page in App.tsx).
+ * NAV_ITEMS feeds the pill navigation (tablet / desktop, every item), the
+ * phone tab bar (items with phoneTab: true, five at most) and the phone's
+ * avatar menu (the other items).
  *
  * Pages are real routes (HashRouter, so the app works on any static host):
- * each item has a `path`, and App.tsx, the pill navigation and the phone tab
- * bar are all driven from this one array. Unknown paths go to the Overview.
+ * each item has a `path`, and App.tsx is driven from this one array too.
+ * Unknown paths go to the Overview.
  */
 
 export type PageKey =
@@ -24,6 +25,7 @@ export type PageKey =
   | "lodging"
   | "bar"
   | "kitchen"
+  | "stock"
   | "reports";
 
 export type NavItem = {
@@ -32,19 +34,52 @@ export type NavItem = {
   path: string;
   label: string;
   icon: LucideIcon;
+  /** Phone: true = in the tab bar, false = a link in the avatar menu. */
+  phoneTab: boolean;
 };
 
-export const PRIMARY_NAV: readonly NavItem[] = [
-  { page: "overview", path: "/", label: "Overview", icon: LayoutGrid },
-  { page: "lodging", path: "/lodging", label: "Lodging", icon: BedDouble },
-  { page: "bar", path: "/bar", label: "Bar", icon: Wine },
-  { page: "kitchen", path: "/kitchen", label: "Kitchen", icon: Utensils },
-  { page: "reports", path: "/reports", label: "Reports", icon: FileText },
+export const NAV_ITEMS: readonly NavItem[] = [
+  {
+    page: "overview",
+    path: "/",
+    label: "Overview",
+    icon: LayoutGrid,
+    phoneTab: true,
+  },
+  {
+    page: "lodging",
+    path: "/lodging",
+    label: "Lodging",
+    icon: BedDouble,
+    phoneTab: true,
+  },
+  { page: "bar", path: "/bar", label: "Bar", icon: Wine, phoneTab: true },
+  {
+    page: "kitchen",
+    path: "/kitchen",
+    label: "Kitchen",
+    icon: Utensils,
+    phoneTab: true,
+  },
+  {
+    page: "stock",
+    path: "/stock",
+    label: "Stock",
+    icon: Package,
+    phoneTab: true,
+  },
+  {
+    page: "reports",
+    path: "/reports",
+    label: "Reports",
+    icon: FileText,
+    phoneTab: false,
+  },
 ];
 
 /** The page a URL path belongs to; unknown paths count as the Overview. */
 export function pageForPath(pathname: string): PageKey {
-  const match = PRIMARY_NAV.find((item) =>
+  const match = NAV_ITEMS.find((item) =>
     item.path === "/"
       ? pathname === "/"
       : pathname === item.path || pathname.startsWith(`${item.path}/`),
