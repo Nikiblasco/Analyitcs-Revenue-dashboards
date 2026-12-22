@@ -103,8 +103,6 @@ export default defineConfig(({ mode }) => {
           // The app shell only: HTML, JS, CSS, fonts, icons and the two
           // hotel photos. No data is ever precached.
           globPatterns: ['**/*.{html,js,css,woff2,png,svg,jpg}'],
-          // public/icons.svg is not used by the app.
-          globIgnores: ['**/icons.svg'],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         },
       }),
