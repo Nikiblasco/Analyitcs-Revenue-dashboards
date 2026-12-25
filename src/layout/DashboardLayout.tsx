@@ -8,6 +8,7 @@ import HeroCard from "../components/shell/HeroCard";
 import NavPills from "../components/shell/NavPills";
 import TabBar from "../components/shell/TabBar";
 import ThemeToggle from "../components/shell/ThemeToggle";
+import WhatsNew from "../components/shell/WhatsNew";
 import { useBreakpoint, useShortLandscape } from "../hooks/useBreakpoint";
 import { PERIOD_PAGES, pageForPath } from "../nav";
 
@@ -145,6 +146,8 @@ export default function DashboardLayout({
       {isShort && (
         <TabBar variant="side" />
       )}
+
+      <WhatsNew />
     </div>
   );
 }

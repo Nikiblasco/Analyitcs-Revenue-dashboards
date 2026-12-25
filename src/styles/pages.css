@@ -596,6 +596,17 @@
   display: block;
 }
 
+/* Amounts in the billions, in the small cards. */
+:is(.reports-kpi-card, .report-type-card) strong.is-long {
+  font-size: clamp(0.8125rem, 10cqi, 1.75rem);
+}
+
+@media (max-width: 349px) {
+  :is(.reports-kpi-card, .report-type-card) strong {
+    font-size: clamp(0.8125rem, 12cqi, 1.125rem);
+  }
+}
+
 /* Notes under a number */
 .bar-kpi-card__content > span,
 .kitchen-kpi-card__content > span,
@@ -2188,6 +2199,8 @@
     padding-top: 6px;
     font-size: 1rem;
     text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .reports-table td[data-label="Department"]::before,
@@ -2203,6 +2216,13 @@
 
   .reports-table td.reports-table-empty::before {
     display: none;
+  }
+}
+
+/* Phone sideways: closer columns, so all seven fit without scrolling. */
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 499px) {
+  .reports-table :is(th, td) {
+    padding-inline: 7px;
   }
 }
 
@@ -2804,6 +2824,27 @@
   }
 }
 
+/* Phone sideways: all columns stay in view, so the text follows the width. */
+@media (min-width: 700px) and (max-width: 999px) {
+  [data-text="large"] .reports-table td {
+    font-size: min(0.875rem, 2.1vw);
+  }
+
+  [data-text="large"] .reports-table th {
+    font-size: min(0.71875rem, 1.55vw);
+    letter-spacing: 0;
+  }
+}
+
+/* Phone upright: a long value goes under its label. */
+@media (max-width: 699px) {
+  [data-text="large"] .reports-table td {
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    font-size: min(0.875rem, 7.8vw);
+  }
+}
+
 /* A select cannot wrap, so its text also follows the page width. */
 @media (min-width: 301px) {
   [data-text="large"] .period-select select {
@@ -2831,9 +2872,13 @@
 
 @media (max-width: 300px) {
   .lodging-revenue-section .lodging-chart-header > div strong,
-  .ytd-card__part dd,
   .room-performance-card h3 {
     font-size: 1rem;
+  }
+
+  /* Follows the card width, so an amount never breaks in the middle. */
+  .ytd-card__part :is(dd, dd.is-long) {
+    font-size: clamp(0.6875rem, 11cqi, 1rem);
   }
 
   .pg-title {

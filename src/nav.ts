@@ -12,8 +12,8 @@ import {
  * The app's navigation lives here and only here.
  *
  * NAV_ITEMS feeds the pill navigation (tablet / desktop, every item), the
- * phone tab bar (items with phoneTab: true, five at most) and the phone's
- * avatar menu (the other items).
+ * phone tab bar (items with phoneTab: true, six at most) and the phone's
+ * avatar menu (the other items, none at the moment).
  *
  * Pages are real routes (HashRouter, so the app works on any static host):
  * each item has a `path`, and App.tsx is driven from this one array too.
@@ -73,7 +73,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: "/reports",
     label: "Reports",
     icon: FileText,
-    phoneTab: false,
+    phoneTab: true,
   },
 ];
 

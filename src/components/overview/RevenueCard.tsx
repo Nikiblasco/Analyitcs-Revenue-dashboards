@@ -236,11 +236,11 @@ export default function RevenueCard({ model }: RevenueCardProps) {
 
       <p className="rev-card__split">
         <span>{formatNaira(model.lodging)} lodging</span>
-        <span aria-hidden="true"> · </span>
+        <span className="rev-card__dot" aria-hidden="true"> · </span>
         <span>{formatNaira(model.food)} food &amp; drink</span>
         {model.showSpa && (
           <>
-            <span aria-hidden="true"> · </span>
+            <span className="rev-card__dot" aria-hidden="true"> · </span>
             <span>{formatNaira(model.spa)} spa</span>
           </>
         )}

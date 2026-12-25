@@ -4,6 +4,7 @@ import { HashRouter } from "react-router-dom";
 
 import AuthGate from "./AuthGate";
 import { AuthProvider } from "./context/AuthContext";
+import { startWhatsNew } from "./lib/whatsNewSeen";
 import { registerPwa } from "./pwa";
 import { startTextScale } from "./textScale";
 import { startTheme } from "./theme";
@@ -21,6 +22,8 @@ import "./styles/stock.css";
 
 startTheme();
 startTextScale();
+// Before the login page: it looks at what earlier versions saved.
+startWhatsNew();
 
 createRoot(
   document.getElementById("root")!

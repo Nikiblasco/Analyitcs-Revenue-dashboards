@@ -437,8 +437,13 @@
 
 .tab-bar ul {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  /*
+   * One column per link in nav.ts: as wide as its label needs, and the space
+   * that is left is shared out inside the tabs.
+   */
+  grid-auto-columns: minmax(var(--tap), auto);
+  grid-auto-flow: column;
+  gap: 2px;
   list-style: none;
 }
 
@@ -451,9 +456,10 @@
   gap: 3px;
   width: 100%;
   min-height: 52px;
-  padding: 4px 2px;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 999px;
+  /* Not a full pill: its curve would cut into the corners of the label. */
+  border-radius: 16px;
   background: transparent;
   color: var(--muted-strong);
   font-size: 0.6875rem;
@@ -465,6 +471,25 @@
 .tab.is-active {
   background: var(--sage);
   color: var(--on-accent);
+}
+
+/* Six labels on a small phone: less space around them, then smaller labels. */
+@media (max-width: 379px) {
+  .tab-bar {
+    right: max(8px, env(safe-area-inset-right));
+    left: max(8px, env(safe-area-inset-left));
+    padding: 6px 5px;
+  }
+
+  .tab-bar .tab {
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 349px) {
+  .tab-bar .tab {
+    font-size: 0.625rem;
+  }
 }
 
 /* ---------- Hero card (photo + greeting) ---------- */
@@ -816,7 +841,15 @@
 }
 
 .side-nav .tab {
-  border-radius: 14px;
+  padding-inline: 2px;
+  border-radius: 12px;
+}
+
+/* A small phone sideways (320px high): all six still fit. */
+@media (max-height: 359px) {
+  .side-nav .tab {
+    min-height: 47px;
+  }
 }
 
 .shell--short {
@@ -904,8 +937,23 @@
   border-radius: 28px;
 }
 
-/* No room for words under the icons: the names stay for screen readers. */
-[data-text="large"] :is(.tab-bar, .side-nav) .tab span {
+/*
+ * No room for six words: only the page you are on keeps its label. The other
+ * names stay for screen readers.
+ */
+[data-text="large"] :is(.tab-bar, .side-nav) .tab {
+  font-size: min(0.6875rem, max(3.9vw, 12px));
+}
+
+[data-text="large"] .tab-bar .tab.is-active {
+  padding-inline: 8px;
+}
+
+[data-text="large"] .side-nav .tab {
+  font-size: 11.5px;
+}
+
+[data-text="large"] :is(.tab-bar, .side-nav) .tab:not(.is-active) span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -913,12 +961,30 @@
   clip-path: inset(50%);
 }
 
-[data-text="large"] :is(.tab-bar, .side-nav) .tab svg {
-  width: 30px;
-  height: 30px;
+[data-text="large"] :is(.tab-bar, .side-nav) .tab:not(.is-active) svg {
+  width: 28px;
+  height: 28px;
 }
 
+/* An upright phone zoomed to 200%: six icons, no words at all. */
 @media (max-width: 300px) {
+  .tab-bar ul {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .tab-bar .tab,
+  [data-text="large"] .tab-bar .tab.is-active {
+    padding-inline: 0;
+  }
+
+  .tab-bar .tab.is-active span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .avatar-popover {
     min-width: 0;
     max-width: calc(100vw - 24px);
@@ -928,5 +994,106 @@
 @media (max-width: 300px) {
   .hero .hero__name {
     font-size: 1.375rem;
+  }
+}
+
+/* ---------- "What's new" note ---------- */
+
+/*
+ * Floats over the page, so nothing moves. Below the navigation and the menus
+ * (z-index 50 and 60).
+ */
+.whats-new {
+  position: fixed;
+  z-index: 45;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  max-width: calc(100vw - 24px);
+}
+
+.shell--phone .whats-new {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--tabbar-height) + 22px + env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.whats-new.is-shown {
+  padding: 10px 16px 11px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--raised);
+  box-shadow: var(--shadow-menu);
+  color: var(--muted-strong);
+  font-size: 0.84375rem;
+  line-height: 1.4;
+}
+
+/* The X sits in the corner, beside the title only: the card stays low. */
+.whats-new__title {
+  margin-bottom: 1px;
+  padding-right: 30px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.whats-new__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+
+.whats-new__close:hover {
+  background: var(--sage-soft);
+}
+
+@media (max-width: 349px) {
+  .whats-new.is-shown {
+    padding-inline: 14px;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Large text on a phone: it grows, but stays a small card. */
+[data-text="large"] .whats-new.is-shown {
+  font-size: min(0.84375rem, max(5.4vmin, 14px));
+}
+
+[data-text="large"] .whats-new__title {
+  font-size: min(0.9375rem, max(6vmin, 15px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .whats-new.is-shown {
+    animation: whats-new-in 200ms ease-out;
+  }
+
+  .whats-new.is-closing {
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+  }
+
+  @keyframes whats-new-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media print {
+  .whats-new.is-shown {
+    display: none;
   }
 }

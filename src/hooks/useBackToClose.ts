@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 /*
  * The Back button (or back swipe) closes an open menu or panel instead of
@@ -15,6 +15,11 @@ const MARK = "overlay";
 type Layer = { close: () => void };
 
 const layers: Layer[] = [];
+const layerListeners = new Set<() => void>();
+
+function notifyLayers() {
+  layerListeners.forEach((listener) => listener());
+}
 
 let timer: number | undefined;
 /** True while our own history.back() is on its way. */
@@ -83,13 +88,28 @@ export function useBackToClose(open: boolean, close: () => void) {
     const layer: Layer = { close: () => closeRef.current() };
 
     layers.push(layer);
+    notifyLayers();
     schedule(0);
 
     return () => {
       layers.splice(layers.indexOf(layer), 1);
+      notifyLayers();
       // A tap that closes a menu may also be a tap on a link: let that
       // navigation go first, so our history.back() can never undo it.
       schedule(300);
     };
   }, [open]);
+}
+
+function subscribeLayers(listener: () => void): () => void {
+  layerListeners.add(listener);
+
+  return () => {
+    layerListeners.delete(listener);
+  };
+}
+
+/** True while any menu, panel or info bubble is open. */
+export function useOverlayOpen(): boolean {
+  return useSyncExternalStore(subscribeLayers, () => layers.length > 0);
 }

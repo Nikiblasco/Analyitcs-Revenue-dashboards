@@ -190,6 +190,22 @@
   color: var(--muted-strong);
 }
 
+/* An amount and its words stay together. */
+.rev-card__split > span:not(.rev-card__dot) {
+  white-space: nowrap;
+}
+
+/* Narrow phones: one amount per line. */
+@media (max-width: 379px) {
+  .rev-card__split > span {
+    display: block;
+  }
+
+  .rev-card__split > .rev-card__dot {
+    display: none;
+  }
+}
+
 .rev-card__note {
   margin-top: 14px;
   font-size: 0.78125rem;
@@ -401,6 +417,20 @@
   flex: none;
   width: 6.5rem;
   height: 6.5rem;
+}
+
+/* Small desktop: the card is too narrow for the text beside the ring. */
+@media (min-width: 1100px) and (max-width: 1299px) {
+  .donut {
+    flex-direction: column;
+  }
+}
+
+/* The same on a small phone turned sideways (two columns of cards). */
+@media (orientation: landscape) and (max-height: 499px) and (max-width: 699px) {
+  .donut {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 1099px) {
@@ -1051,6 +1081,15 @@
 
 [data-text="large"] .latest__amount {
   grid-column: 2;
+}
+
+[data-text="large"] .rev-card__split > span:not(.rev-card__dot) {
+  display: block;
+  white-space: normal;
+}
+
+[data-text="large"] .rev-card__dot {
+  display: none;
 }
 
 /* Follows the page width too, so an amount stays on one line. */

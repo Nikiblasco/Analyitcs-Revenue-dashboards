@@ -44,7 +44,7 @@ import { useAnalytics } from "../context/AnalyticsContext";
 import { usePageState } from "../hooks/usePageState";
 import { NOT_AVAILABLE, periodOptions } from "../lib/periods";
 import { useTextScale } from "../textScale";
-import { formatNaira, formatPercent } from "../lib/format";
+import { formatNaira, formatPercent, isLongAmount } from "../lib/format";
 import { hasSpaData } from "../lib/spa";
 
 
@@ -502,6 +502,8 @@ const comparisonPeriod =
     );
   }
 
+  const totalText = formatNaira(totalRevenue);
+
   return (
     <main className="reports-page">
       <PageHeader
@@ -571,8 +573,8 @@ const comparisonPeriod =
 
           <div>
             <span>Total Revenue</span>
-            <strong>
-              {formatNaira(totalRevenue)}
+            <strong className={isLongAmount(totalText) ? "is-long" : undefined}>
+              {totalText}
             </strong>
 
             <small
@@ -697,8 +699,8 @@ const comparisonPeriod =
           <BarChart3 size={24} />
           <div>
             <span>Business Summary</span>
-            <strong>
-              {formatNaira(totalRevenue)}
+            <strong className={isLongAmount(totalText) ? "is-long" : undefined}>
+              {totalText}
             </strong>
             <small>
               Combined departmental performance

@@ -8,7 +8,6 @@
     />
     <!-- Private dashboard: keep it out of search results. -->
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#f1ece0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
@@ -19,14 +18,20 @@
     <!--
       Theme before the first paint, so dark mode never flashes white.
       Same storage key and colours as src/theme.ts and styles/tokens.css.
+      The script also adds the theme-color tag, so the browser never sees the
+      light colour first.
     -->
     <style>
-      html {
+      html,
+      body {
         background: #f1ece0;
       }
       @media screen {
-        html[data-theme="dark"] {
+        html[data-theme="dark"],
+        html[data-theme="dark"] body {
           background: #161616;
+        }
+        html[data-theme="dark"] {
           color-scheme: dark;
         }
       }
@@ -44,11 +49,10 @@
           (choice !== "light" &&
             matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        if (dark) {
-          document
-            .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", "#161616");
-        }
+        var meta = document.createElement("meta");
+        meta.name = "theme-color";
+        meta.content = dark ? "#161616" : "#f1ece0";
+        document.head.appendChild(meta);
       })();
     </script>
     <title>Luxarna Analytics</title>

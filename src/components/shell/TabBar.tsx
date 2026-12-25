@@ -4,7 +4,7 @@ import { NAV_ITEMS } from "../../nav";
 
 type TabBarProps = {
   /**
-   * bar: floating pill at the bottom (phone upright, five pages).
+   * bar: floating pill at the bottom (phone upright, items with phoneTab).
    * side: slim column on the left (phone sideways, every page).
    */
   variant?: "bar" | "side";
