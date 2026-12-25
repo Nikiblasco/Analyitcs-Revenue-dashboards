@@ -5,6 +5,8 @@ import { HashRouter } from "react-router-dom";
 import AuthGate from "./AuthGate";
 import { AuthProvider } from "./context/AuthContext";
 import { registerPwa } from "./pwa";
+import { startTextScale } from "./textScale";
+import { startTheme } from "./theme";
 
 // Order matters: tokens first, then fonts, then the rest.
 import "./styles/tokens.css";
@@ -16,6 +18,9 @@ import "./styles/shell.css";
 import "./styles/overview.css";
 import "./styles/pages.css";
 import "./styles/stock.css";
+
+startTheme();
+startTextScale();
 
 createRoot(
   document.getElementById("root")!

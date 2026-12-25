@@ -10,6 +10,7 @@ import { FreshnessChip } from "../components/stock/StockChips";
 import StockList from "../components/stock/StockList";
 import { useStock } from "../context/useStock";
 import { useBreakpoint } from "../hooks/useBreakpoint";
+import { usePageState } from "../hooks/usePageState";
 import { formatWeekdayDate, parseYmd } from "../lib/dates";
 import { formatNumber } from "../lib/format";
 import { getLagosToday } from "../lib/greeting";
@@ -72,7 +73,6 @@ export default function Stock() {
     isLoading,
     isRefreshing,
     error,
-    refreshFailed,
     refreshStock,
     history,
     requestHistory,
@@ -80,9 +80,15 @@ export default function Stock() {
 
   const breakpoint = useBreakpoint();
 
-  const [filter, setFilter] = useState<StockFilter | null>(null);
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<StockSort>("attention");
+  const [filter, setFilter] = usePageState<StockFilter | null>(
+    "stock.filter",
+    null,
+  );
+  const [search, setSearch] = usePageState("stock.search", "");
+  const [sort, setSort] = usePageState<StockSort>(
+    "stock.sort",
+    "attention",
+  );
   const [openDrink, setOpenDrink] = useState<string | null>(null);
 
   useEffect(() => {
@@ -160,7 +166,7 @@ export default function Stock() {
   );
 
   const toggle = (value: StockFilter) =>
-    setFilter((current) => (current === value ? null : value));
+    setFilter(filter === value ? null : value);
 
   const openRow = rows.find((row) => row.drinkName === openDrink);
 
@@ -191,6 +197,7 @@ export default function Stock() {
             refreshStock();
             requestHistory();
           }}
+          aria-busy={isRefreshing}
           aria-label="Refresh bar stock"
         >
           <RefreshCw
@@ -201,23 +208,6 @@ export default function Stock() {
           Refresh
         </button>
       </PageHeader>
-
-      {refreshFailed && (
-        <div className="ov-banner" role="status">
-          <span>
-            We couldn&apos;t refresh the stock, so these numbers may be out
-            of date.
-          </span>
-
-          <button
-            type="button"
-            className="btn-sage btn-sage--small"
-            onClick={refreshStock}
-          >
-            Retry
-          </button>
-        </div>
-      )}
 
       <section className="stock-tiles" aria-label="Stock summary">
         <div className="ov-card stock-tile">

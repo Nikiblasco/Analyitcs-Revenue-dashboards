@@ -9,12 +9,16 @@ import {
   type ReactNode,
 } from "react";
 
+import { RequestError, fetchText } from "../api/http";
 import { ANALYTICS_API_URL } from "../config";
 import { getLagosToday } from "../lib/greeting";
 import { useAuth } from "./AuthContext";
 
 /** Thrown when the API rejects the token (HTTP 401). */
 class UnauthorizedError extends Error {}
+
+/** How long the answers of a partly failed first load may be reused. */
+const PARTIAL_MAX_AGE_MS = 5 * 60_000;
 
 const MONTH_NAMES = [
   "Jan",
@@ -278,23 +282,30 @@ type AnalyticsContextValue = {
     MonthlyDepartmentRevenue[];
 
   /**
-   * True only for the FIRST load (nothing on screen yet), including a retry
-   * after a failed first load. Later background refreshes never set it, so
-   * loaders and skeletons do not flash every 60 seconds.
+   * True only while there is nothing to show yet, including a retry after a
+   * failed first load. Later background refreshes never set it, so loaders
+   * and skeletons do not flash every 60 seconds.
    */
   isLoading: boolean;
+  /**
+   * The month-by-month data (reportPeriods, monthlyRevenue,
+   * monthlyLodgingRevenue), which arrives after the current period. Unless it
+   * is "ready" those lists are empty, which must never be shown as ₦0.
+   */
+  yearStatus: "loading" | "failed" | "ready";
   /** True while any request round is in flight (first load or refresh). */
   isRefreshing: boolean;
   /**
-   * Message of a failed load that left nothing to show. A failed background
-   * refresh never sets it: the old numbers stay on screen.
+   * Message of a failed load that left nothing to show. Never set while
+   * there are numbers on screen; refreshFailed is.
    */
   error: string;
   /** Time (ms since 1970) of the last fully successful load, or null. */
   lastUpdated: number | null;
-  /** True when the latest background refresh failed (old numbers kept). */
+  /** True when the latest load failed, wholly or in part (numbers kept). */
   refreshFailed: boolean;
 
+  /** Does nothing while a load is already running. */
   refreshAnalytics: () => void;
 };
 
@@ -519,15 +530,15 @@ async function fetchAnalytics(
   url.searchParams.set("start", start);
   url.searchParams.set("end", end);
 
-  const response = await fetch(
+  const { response, text } = await fetchText(
     url.toString(),
     {
-      signal,
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
       },
     },
+    signal,
   );
 
   if (response.status === 401) {
@@ -537,14 +548,45 @@ async function fetchAnalytics(
   }
 
   if (!response.ok) {
-    throw new Error(
-      `Analytics request failed with status ${response.status}.`,
+    throw new RequestError(
+      `The server had a problem (error ${response.status}). Please try again shortly.`,
     );
   }
 
+  let body: unknown = null;
+
+  try {
+    body = JSON.parse(text);
+  } catch {
+    // Not JSON (for example a Wi-Fi login page): handled below.
+  }
+
+  if (!hasRevenueField(body)) {
+    throw new RequestError(
+      "The server sent an unexpected response. Please try again.",
+    );
+  }
+
+  return body;
+}
+
+const REVENUE_FIELDS = [
+  "revenueSources",
+  "totalRevenue",
+  "lodgingRevenue",
+  "kitchenRevenue",
+  "barRevenue",
+];
+
+/** A body without any revenue field would be shown as a false ₦0. */
+function hasRevenueField(
+  body: unknown,
+): body is AnalyticsData {
   return (
-    await response.json()
-  ) as AnalyticsData;
+    typeof body === "object" &&
+    body !== null &&
+    REVENUE_FIELDS.some((field) => field in body)
+  );
 }
 
 async function fetchAnalyticsRange(
@@ -680,12 +722,30 @@ export function AnalyticsProvider({
   const [refreshFailed, setRefreshFailed] =
     useState(false);
 
+  const [yearStatus, setYearStatus] = useState<
+    "loading" | "failed" | "ready"
+  >("loading");
+
   /*
-   * True once one full load has succeeded. Decides whether a refresh is a
-   * "first load" (loader, blocking error) or a background refresh (keep the
-   * numbers on screen, no loader, no blocking error).
+   * True once one full load has succeeded. From then on a refresh replaces
+   * all the numbers together or none of them.
    */
   const hasLoadedRef = useRef(false);
+
+  /* True once the current period is on screen. */
+  const hasCurrentRef = useRef(false);
+
+  /* A load is running: refreshes asked for meanwhile are ignored. */
+  const isBusyRef = useRef(false);
+
+  /*
+   * Answers of a first load that failed in part, so that Retry only asks for
+   * what is missing.
+   */
+  const partialRef = useRef({
+    startedAt: 0,
+    periods: new Map<string, AnalyticsPeriod>(),
+  });
 
   const [error, setError] =
     useState("");
@@ -697,6 +757,10 @@ export function AnalyticsProvider({
 
   const refreshAnalytics =
     useCallback(() => {
+      if (isBusyRef.current) {
+        return;
+      }
+
       setRefreshKey(
         (current) => current + 1,
       );
@@ -713,12 +777,46 @@ export function AnalyticsProvider({
 
       const isFirstLoad = !hasLoadedRef.current;
 
+      isBusyRef.current = true;
       setIsRefreshing(true);
 
       if (isFirstLoad) {
+        setYearStatus((status) =>
+          status === "ready" ? status : "loading",
+        );
+      }
+
+      if (!hasCurrentRef.current) {
         setIsLoading(true);
         setError("");
       }
+
+      const partial = partialRef.current;
+
+      if (
+        !isFirstLoad ||
+        Date.now() - partial.startedAt >
+          PARTIAL_MAX_AGE_MS
+      ) {
+        partial.periods.clear();
+        partial.startedAt = Date.now();
+      }
+
+      /** Loads a period, or takes it from the failed attempt before. */
+      const load = async (
+        key: string,
+        request: () => Promise<AnalyticsPeriod>,
+      ) => {
+        const period =
+          partial.periods.get(key) ??
+          (await request());
+
+        if (isFirstLoad) {
+          partial.periods.set(key, period);
+        }
+
+        return period;
+      };
 
       try {
         /*
@@ -763,45 +861,49 @@ export function AnalyticsProvider({
          * Previous: July 1–6
          * Older:    June 1–6
          */
-        const [
-          requestedCurrentPeriod,
-          requestedPreviousPeriod,
-          requestedOlderPeriod,
-        ] = await Promise.all([
-          fetchComparablePeriod(
-            currentMonth.year,
-            currentMonth.monthIndex,
-            currentDay,
-            token,
-            controller.signal,
-          ),
+        const loadComparable = (
+          name: string,
+          month: { year: number; monthIndex: number },
+        ) =>
+          load(name, () =>
+            fetchComparablePeriod(
+              month.year,
+              month.monthIndex,
+              currentDay,
+              token,
+              controller.signal,
+            ),
+          );
 
-          fetchComparablePeriod(
-            previousMonth.year,
-            previousMonth.monthIndex,
-            currentDay,
-            token,
-            controller.signal,
-          ),
-
-          fetchComparablePeriod(
-            olderMonth.year,
-            olderMonth.monthIndex,
-            currentDay,
-            token,
-            controller.signal,
-          ),
-        ]);
+        const [current, previous, older] =
+          await Promise.allSettled([
+            loadComparable("current", currentMonth),
+            loadComparable("previous", previousMonth),
+            loadComparable("older", olderMonth),
+          ]);
 
         if (controller.signal.aborted) {
           return;
         }
-        
-/*
- * Reports dropdown:
- * Current month first, then previous
- * completed months back to January.
- */
+
+        for (const result of [
+          current,
+          previous,
+          older,
+        ]) {
+          if (
+            result.status === "rejected" &&
+            result.reason instanceof
+              UnauthorizedError
+          ) {
+            throw result.reason;
+          }
+        }
+
+        if (current.status === "rejected") {
+          throw current.reason;
+        }
+
         /*
          * Always keep the actual current month
          * as the current period.
@@ -810,23 +912,28 @@ export function AnalyticsProvider({
          * with the previous month because zero
          * activity is still valid live data.
          *
-         * First load: show these three right away.
-         * Later refreshes: commit them together with the
+         * First load: show what arrived right away; a missing
+         * comparison is shown as "Not available", never as ₦0.
+         * Later refreshes: commit everything together with the
          * yearly data below, so a refresh that fails
          * half-way never leaves mixed old and new numbers.
          */
         const commitComparisons = () => {
-          setCurrentPeriod(
-            requestedCurrentPeriod,
-          );
+          hasCurrentRef.current = true;
+          setCurrentPeriod(current.value);
 
           setPreviousPeriod(
-            requestedPreviousPeriod,
+            previous.status === "fulfilled"
+              ? previous.value
+              : null,
           );
 
-          setOlderPeriod(
-            requestedOlderPeriod,
-          );
+          // Not shown on any page, so its failure is not reported.
+          if (older.status === "fulfilled") {
+            setOlderPeriod(older.value);
+          }
+
+          setIsLoading(false);
         };
 
         if (isFirstLoad) {
@@ -858,20 +965,28 @@ export function AnalyticsProvider({
                   monthIndex ===
                   currentMonthIndex
                 ) {
-                  return fetchComparablePeriod(
-                    currentYear,
-                    monthIndex,
-                    currentDay,
-                    token,
-                    controller.signal,
+                  return load(
+                    `month-${monthIndex}`,
+                    () =>
+                      fetchComparablePeriod(
+                        currentYear,
+                        monthIndex,
+                        currentDay,
+                        token,
+                        controller.signal,
+                      ),
                   );
                 }
 
-                return fetchFullMonthPeriod(
-                  currentYear,
-                  monthIndex,
-                  token,
-                  controller.signal,
+                return load(
+                  `month-${monthIndex}`,
+                  () =>
+                    fetchFullMonthPeriod(
+                      currentYear,
+                      monthIndex,
+                      token,
+                      controller.signal,
+                    ),
                 );
               },
             ),
@@ -880,6 +995,15 @@ export function AnalyticsProvider({
         if (controller.signal.aborted) {
           return;
         }
+
+        // A refresh without its comparison is not a complete refresh.
+        if (
+          !isFirstLoad &&
+          previous.status === "rejected"
+        ) {
+          throw previous.reason;
+        }
+
         setReportPeriods(
   [...availableYearlyPeriods].reverse(),
 );
@@ -948,19 +1072,22 @@ export function AnalyticsProvider({
           lodgingRevenueByMonth,
         );
 
+        setYearStatus("ready");
+
+        // First load without its comparison: show the rest, ask to retry.
+        if (previous.status === "rejected") {
+          throw previous.reason;
+        }
+
         commitComparisons();
 
         hasLoadedRef.current = true;
+        partial.periods.clear();
         setError("");
         setRefreshFailed(false);
         setLastUpdated(Date.now());
       } catch (requestError) {
-        if (
-          requestError instanceof
-            DOMException &&
-          requestError.name ===
-            "AbortError"
-        ) {
+        if (controller.signal.aborted) {
           return;
         }
 
@@ -978,9 +1105,15 @@ export function AnalyticsProvider({
           requestError,
         );
 
-        if (hasLoadedRef.current) {
-          // Background refresh failed: keep the numbers, flag it, retry
-          // on the next tick.
+        if (isFirstLoad) {
+          setYearStatus((status) =>
+            status === "ready" ? status : "failed",
+          );
+        }
+
+        if (hasCurrentRef.current) {
+          // Keep the numbers that are on screen, flag it, retry on the
+          // next tick.
           setRefreshFailed(true);
         } else {
           setError(
@@ -993,6 +1126,7 @@ export function AnalyticsProvider({
         if (
           !controller.signal.aborted
         ) {
+          isBusyRef.current = false;
           setIsLoading(false);
           setIsRefreshing(false);
         }
@@ -1002,6 +1136,7 @@ export function AnalyticsProvider({
     void loadAnalytics();
 
     return () => {
+      isBusyRef.current = false;
       controller.abort();
     };
   }, [refreshKey, token, expireSession]);
@@ -1012,7 +1147,7 @@ export function AnalyticsProvider({
    * - paused while the page is hidden;
    * - one refresh as soon as the page is visible again;
    * - one refresh when the browser goes from offline to online.
-   * Each refresh makes exactly the same requests as before.
+   * None of them starts while a load is still running.
    */
   useEffect(() => {
     let timer: number | undefined;
@@ -1084,6 +1219,7 @@ const value =
       monthlyRevenue,
       monthlyLodgingRevenue,
       isLoading,
+      yearStatus,
       isRefreshing,
       error,
       lastUpdated,
@@ -1098,6 +1234,7 @@ const value =
   monthlyRevenue,
   monthlyLodgingRevenue,
   isLoading,
+  yearStatus,
   isRefreshing,
   error,
   lastUpdated,

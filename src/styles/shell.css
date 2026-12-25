@@ -159,7 +159,7 @@
 
 .topbar .nav-pill {
   padding: 0 16px;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
 }
 
 @media (max-width: 1099px) {
@@ -186,7 +186,7 @@
 
 .brand__name {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   color: var(--ink);
@@ -194,7 +194,7 @@
 
 .brand__sub {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.3em;
   color: var(--muted-strong);
@@ -210,25 +210,95 @@
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .date-pill svg {
-  color: var(--sage-text);
+  color: var(--label);
   flex: none;
 }
 
 @media (max-width: 699px) {
   .date-pill {
     padding: 0 12px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .date-pill__year {
     display: none;
   }
+}
+
+.date-pill__short {
+  display: none;
+}
+
+/*
+ * Wordmark, date, theme and account stay on one line. When it gets tight the
+ * date gives way first: its icon, then the month. The buttons never shrink.
+ */
+@media (max-width: 379px) {
+  .shell-top,
+  .shell-bar__end {
+    gap: 8px;
+  }
+
+  .date-pill svg {
+    display: none;
+  }
+}
+
+@media (max-width: 349px) {
+  .date-pill {
+    padding: 0 8px;
+  }
+
+  .date-pill__full {
+    display: none;
+  }
+
+  .date-pill__short {
+    display: inline;
+  }
+}
+
+/* Overview beside the photo rail: keeps the six pills on one line. */
+@media (min-width: 1100px) and (max-width: 1139px) {
+  .shell-bar .date-pill__year,
+  .shell-bar .date-pill svg {
+    display: none;
+  }
+}
+
+/* ---------- Light / dark button ---------- */
+
+.theme-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--sage-soft);
+}
+
+/* The short fade when the theme changes; taps go through to the page. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
 }
 
 /* ---------- Avatar and its menu ---------- */
@@ -239,15 +309,16 @@
 
 .avatar-button {
   display: grid;
+  flex: none;
   place-items: center;
   width: var(--tap);
   height: var(--tap);
   border: 0;
   border-radius: 50%;
   background: var(--sage);
-  color: #fff;
+  color: var(--on-accent);
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -260,11 +331,16 @@
   display: flex;
   flex-direction: column;
   min-width: 190px;
+  /* Never taller than the screen below the header: it scrolls instead. */
+  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--card-border);
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: 0 14px 34px rgba(70, 60, 30, 0.18);
+  background: var(--raised);
+  box-shadow: var(--shadow-menu);
 }
 
 .avatar-item {
@@ -278,7 +354,7 @@
   border-radius: 12px;
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -289,7 +365,7 @@
 }
 
 .avatar-item svg {
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 /* ---------- Pill navigation (tablet, desktop) ---------- */
@@ -313,7 +389,7 @@
 
   .shell-bar .nav-pill {
     padding: 0 10px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 
@@ -327,7 +403,7 @@
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -339,7 +415,7 @@
 .nav-pill.is-active {
   border-color: var(--sage);
   background: var(--sage);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ---------- Phone tab bar ---------- */
@@ -355,10 +431,8 @@
   padding: 6px;
   border: 1px solid var(--card-border);
   border-radius: 999px;
-  background: var(--card);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 12px 30px rgba(70, 60, 30, 0.18);
+  background: var(--raised);
+  box-shadow: var(--shadow-tabbar);
 }
 
 .tab-bar ul {
@@ -382,7 +456,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--muted-strong);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -390,7 +464,7 @@
 
 .tab.is-active {
   background: var(--sage);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ---------- Hero card (photo + greeting) ---------- */
@@ -402,8 +476,8 @@
   isolation: isolate;
   border-radius: var(--radius-hero);
   /* Shown when a photo is missing or still loading. */
-  background: linear-gradient(160deg, #7ea587 0%, #4f7a58 55%, #35583d 100%);
-  color: #fff;
+  background: var(--hero-fallback);
+  color: var(--on-photo);
 }
 
 .hero--banner {
@@ -434,6 +508,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 40%;
+  filter: var(--photo-filter);
 }
 
 .hotel-photo__img.is-previous {
@@ -448,12 +523,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    to top,
-    rgba(16, 24, 14, 0.84) 0%,
-    rgba(16, 24, 14, 0.5) 38%,
-    rgba(16, 24, 14, 0.08) 72%
-  );
+  background: var(--hero-scrim);
 }
 
 .hero__body {
@@ -472,10 +542,10 @@
 
 .hero__logo {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: 0.24em;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 8px var(--photo-text-shadow);
 }
 
 .hero__greeting {
@@ -485,28 +555,28 @@
 }
 
 .hero__lead {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--on-photo-lead);
 }
 
 .hero__name {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.01em;
 }
 
 .hero--rail .hero__name {
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 
 .hero__line {
   margin-top: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.94);
+  color: var(--on-photo-line);
 }
 
 .hero__box {
@@ -515,22 +585,22 @@
   gap: 4px;
   margin-top: 18px;
   padding: 14px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--photo-box-line);
   border-radius: 18px;
-  background: rgba(16, 24, 14, 0.5);
+  background: var(--photo-box);
 }
 
 .hero__box-label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--on-photo-label);
 }
 
 .hero__box-value {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 
@@ -538,12 +608,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .hero .skeleton {
   display: block;
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--photo-skeleton);
 }
 
 .hero__line.skeleton {
@@ -564,7 +634,7 @@
   border-radius: 999px;
   background: var(--sage-soft);
   color: var(--sage-text);
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -573,8 +643,8 @@
 
 .hero .tag,
 .chart-tip .tag {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: var(--photo-tag);
+  color: var(--on-photo);
 }
 
 /* ---------- Text defaults inside the redesigned areas ---------- */
@@ -662,14 +732,14 @@
 .avatar-who__name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .avatar-who__note {
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.35;
   color: var(--muted-strong);
 }
@@ -694,7 +764,7 @@
 .offline-card__title {
   margin: 8px 0 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -702,4 +772,161 @@
 .offline-card__text {
   margin: 0 0 8px;
   color: var(--muted-strong);
+}
+
+/* ---------- Avatar menu: theme ---------- */
+
+.theme-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 10px 14px;
+  border-bottom: 1px solid var(--card-border);
+  margin-bottom: 4px;
+}
+
+.theme-choice__label {
+  font-size: 0.78125rem;
+  color: var(--muted-strong);
+}
+
+/* ---------- Phone sideways: slim navigation on the left ---------- */
+
+.side-nav {
+  position: fixed;
+  z-index: 50;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: calc(var(--sidenav-width) + env(safe-area-inset-left));
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom))
+    calc(4px + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--card-border);
+  background: var(--card);
+}
+
+.side-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin: auto 0;
+  list-style: none;
+}
+
+.side-nav .tab {
+  border-radius: 14px;
+}
+
+.shell--short {
+  max-width: none;
+  padding: max(8px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) 0
+    calc(var(--sidenav-width) + 16px + env(safe-area-inset-left));
+}
+
+.shell--short .shell-main {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.shell--short .shell-top {
+  padding: 0 0 8px;
+}
+
+.shell--short .brand__sub {
+  display: none;
+}
+
+.shell--short .hero--banner {
+  min-height: 140px;
+  margin-bottom: 12px;
+}
+
+.shell--short .hero__body {
+  padding: 14px 18px;
+}
+
+.shell--short .hero__name {
+  font-size: 1.5rem;
+}
+
+.shell--short .hero__line {
+  margin-top: 6px;
+}
+
+/* ---------- Large text (browser or iPhone setting, 130% and up) ---------- */
+
+[data-text="large"] :is(.shell-top, .shell-bar, .topbar, .shell-bar__end) {
+  flex-wrap: wrap;
+}
+
+[data-text="large"] .date-pill {
+  height: auto;
+  min-height: 40px;
+  padding: 4px 9px;
+}
+
+/* On a phone the wordmark and the days still share one line with the buttons. */
+@media (max-width: 699px) {
+  [data-text="large"] .brand__name {
+    font-size: min(1.1875rem, max(5.5vw, 16px));
+  }
+
+  [data-text="large"] .brand__sub {
+    font-size: min(0.625rem, max(2.9vw, 9px));
+  }
+
+  [data-text="large"] :is(.date-pill svg, .date-pill__full) {
+    display: none;
+  }
+
+  [data-text="large"] .date-pill__short {
+    display: inline;
+    font-size: min(0.8125rem, max(7vw, 13px));
+  }
+
+  [data-text="large"] .hero__name {
+    font-size: min(1.875rem, 14.5vw);
+  }
+
+  [data-text="large"] .shell-bar__end {
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  [data-text="large"] .shell-top {
+    gap: 8px;
+  }
+}
+
+[data-text="large"] .tab-bar {
+  border-radius: 28px;
+}
+
+/* No room for words under the icons: the names stay for screen readers. */
+[data-text="large"] :is(.tab-bar, .side-nav) .tab span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-text="large"] :is(.tab-bar, .side-nav) .tab svg {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 300px) {
+  .avatar-popover {
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 300px) {
+  .hero .hero__name {
+    font-size: 1.375rem;
+  }
 }

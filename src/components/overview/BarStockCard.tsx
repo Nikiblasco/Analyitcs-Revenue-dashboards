@@ -12,6 +12,7 @@ import {
   sortRows,
   type StockLatest,
 } from "../../lib/stock";
+import LongName from "../LongName";
 import { FreshnessChip } from "../stock/StockChips";
 
 const ATTENTION_ROWS = 5;
@@ -43,7 +44,9 @@ export default function BarStockCard({ stock }: { stock: StockLatest }) {
       <ul className="latest__list">
         {shown.map((row) => (
           <li className="stock-mini__row" key={row.drinkName}>
-            <span className="stock-mini__name">{row.drinkName}</span>
+            <span className="stock-mini__name">
+              <LongName name={row.drinkName} />
+            </span>
 
             <span className="stock-mini__count">
               <strong>{formatNumber(row.closing)}</strong> In stock

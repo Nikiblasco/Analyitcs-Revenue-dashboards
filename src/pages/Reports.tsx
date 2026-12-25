@@ -15,7 +15,7 @@ import {
   TrendingUp,
   WalletCards,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -41,6 +41,9 @@ import {
   inkTooltip,
 } from "../components/page/chartTheme";
 import { useAnalytics } from "../context/AnalyticsContext";
+import { usePageState } from "../hooks/usePageState";
+import { NOT_AVAILABLE, periodOptions } from "../lib/periods";
+import { useTextScale } from "../textScale";
 import { formatNaira, formatPercent } from "../lib/format";
 import { hasSpaData } from "../lib/spa";
 
@@ -104,6 +107,7 @@ const {
   monthlyRevenue,
   monthlyLodgingRevenue,
   isLoading,
+  yearStatus,
   isRefreshing,
   error,
   refreshAnalytics,
@@ -111,10 +115,12 @@ const {
 
 const yearToDate = useYearToDate();
 
+const textScale = useTextScale();
+
 const [
   selectedPeriodStart,
   setSelectedPeriodStart,
-] = useState("");
+] = usePageState("reports.period", "");
 
 const selectedReportPeriod =
   reportPeriods.find(
@@ -506,10 +512,7 @@ const comparisonPeriod =
         <PeriodSelect
           value={selectedReportPeriod?.start ?? ""}
           onChange={setSelectedPeriodStart}
-          options={reportPeriods.map((period) => ({
-            value: period.start,
-            label: period.label,
-          }))}
+          options={periodOptions(reportPeriods, selectedReportPeriod)}
           ariaLabel="Select reporting period"
         />
 
@@ -517,6 +520,7 @@ const comparisonPeriod =
           type="button"
           className="pg-btn"
           onClick={refreshAnalytics}
+          aria-busy={isRefreshing}
         >
           <RefreshCw
             size={16}
@@ -720,6 +724,16 @@ const comparisonPeriod =
             </span>
           </div>
 
+          {yearStatus !== "ready" ? (
+            <div className="reports-empty" role="status">
+              <TrendingUp size={22} />
+              <p>
+                {yearStatus === "loading"
+                  ? "Loading the monthly figures…"
+                  : "The monthly figures could not be loaded."}
+              </p>
+            </div>
+          ) : (
           <div className="reports-chart">
             <ResponsiveContainer
               width="100%"
@@ -748,7 +762,7 @@ const comparisonPeriod =
                   }
                   tickLine={false}
                   axisLine={false}
-                  width={68}
+                  width={68 * textScale}
                 />
 
                 <Tooltip {...inkTooltip}
@@ -788,6 +802,7 @@ const comparisonPeriod =
               </LineChart>
             </ResponsiveContainer>
           </div>
+          )}
         </article>
 
         <article className="reports-panel">
@@ -823,7 +838,7 @@ const comparisonPeriod =
                   }
                   tickLine={false}
                   axisLine={false}
-                  width={64}
+                  width={64 * textScale}
                 />
 
                 <Tooltip {...inkTooltip}
@@ -935,9 +950,9 @@ const comparisonPeriod =
                       </td>
 
                       <td data-label="Previous">
-                        {formatNaira(
-                          department.previousRevenue,
-                        )}
+                        {comparisonPeriod
+                          ? formatNaira(department.previousRevenue)
+                          : NOT_AVAILABLE}
                       </td>
 
                       <td data-label="Trend">

@@ -9,6 +9,7 @@ import {
 import { OCCUPANCY_TARGET } from "../../config";
 import { useAnalytics } from "../../context/AnalyticsContext";
 import { formatPercent } from "../../lib/format";
+import { NOT_AVAILABLE } from "../../lib/periods";
 
 type TrendDirection =
   | "increase"
@@ -55,14 +56,16 @@ export default function OccupancyAnalytics() {
   const previousOccupancy =
     previousPeriod?.data.occupancyRate ?? 0;
 
-  const occupancyChange =
-    currentOccupancy - previousOccupancy;
+  // Without the previous period there is no change to report.
+  const occupancyChange = previousPeriod
+    ? currentOccupancy - previousOccupancy
+    : 0;
 
   const occupancyChangePercent =
     previousOccupancy > 0
       ? (occupancyChange / previousOccupancy) *
         100
-      : currentOccupancy > 0
+      : previousPeriod && currentOccupancy > 0
         ? 100
         : 0;
 
@@ -202,9 +205,9 @@ export default function OccupancyAnalytics() {
             <span>Previous occupancy</span>
 
             <strong>
-              {formatPercent(
-                previousOccupancy,
-              )}
+              {previousPeriod
+                ? formatPercent(previousOccupancy)
+                : NOT_AVAILABLE}
             </strong>
 
             <small>
@@ -235,16 +238,15 @@ export default function OccupancyAnalytics() {
               {trendDirection === "increase"
                 ? "+"
                 : ""}
-              {formatPercent(
-                occupancyChange,
-              )}
+              {previousPeriod
+                ? formatPercent(occupancyChange)
+                : NOT_AVAILABLE}
             </strong>
 
             <small>
-              {formatPercent(
-                occupancyChangePercent,
-              )}{" "}
-              relative change
+              {previousPeriod
+                ? `${formatPercent(occupancyChangePercent)} relative change`
+                : "No comparison"}
             </small>
           </div>
         </article>
@@ -286,14 +288,18 @@ export default function OccupancyAnalytics() {
 
           <h3>
             {targetOccupancy === null
-              ? trendHeadline(trendDirection)
+              ? previousPeriod
+                ? trendHeadline(trendDirection)
+                : "No comparison available."
               : currentOccupancy >= targetOccupancy
                 ? "Occupancy is above target."
                 : "Occupancy is below target."}
           </h3>
 
           <p>
-            {trendDirection === "increase"
+            {!previousPeriod
+              ? "The previous period could not be loaded."
+              : trendDirection === "increase"
               ? `Occupancy improved by ${formatPercent(
                   Math.abs(
                     occupancyChange,

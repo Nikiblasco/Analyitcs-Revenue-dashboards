@@ -27,6 +27,14 @@ import {
   type SeriesKey,
 } from "../../lib/overview";
 import { hasIntroPlayed, motionAllowed } from "../../lib/motion";
+import { usePageState } from "../../hooks/usePageState";
+import { useTextScale } from "../../textScale";
+import {
+  CHART_COLORS,
+  activeDot,
+  axisTick,
+  gridProps,
+} from "../page/chartTheme";
 import { useYearToDate } from "../page/useYearToDate";
 import { sinceLabel, yearToDateNote } from "../../lib/yearToDate";
 import CountUp from "./CountUp";
@@ -70,8 +78,12 @@ type RevenueCardProps = {
 };
 
 export default function RevenueCard({ model }: RevenueCardProps) {
-  const [series, setSeries] = useState<SeriesKey>("total");
+  const [series, setSeries] = usePageState<SeriesKey>(
+    "overview.series",
+    "total",
+  );
   const yearToDate = useYearToDate();
+  const textScale = useTextScale();
   const [drawIn] = useState(
     () => motionAllowed() && !hasIntroPlayed(),
   );
@@ -272,15 +284,14 @@ export default function RevenueCard({ model }: RevenueCardProps) {
             >
               <defs>
                 <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4f7a58" stopOpacity={0.28} />
-                  <stop offset="100%" stopColor="#4f7a58" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor={CHART_COLORS.sage} stopOpacity={0.28} />
+                  <stop offset="100%" stopColor={CHART_COLORS.sage} stopOpacity={0.02} />
                 </linearGradient>
               </defs>
 
               <CartesianGrid
                 vertical={false}
-                stroke="#e4ddcc"
-                strokeDasharray="3 5"
+                {...gridProps}
               />
 
               <XAxis
@@ -290,21 +301,21 @@ export default function RevenueCard({ model }: RevenueCardProps) {
                 interval="preserveStartEnd"
                 minTickGap={18}
                 tickMargin={8}
-                tick={{ fill: "#5b6252", fontSize: 11 }}
+                tick={axisTick}
               />
 
               <YAxis
-                width={46}
+                width={46 * textScale}
                 tickLine={false}
                 axisLine={false}
                 tickCount={4}
                 tickFormatter={formatAxisNaira}
-                tick={{ fill: "#5b6252", fontSize: 11 }}
+                tick={axisTick}
                 domain={[0, "auto"]}
               />
 
               <Tooltip
-                cursor={{ stroke: "#4f7a58", strokeDasharray: "3 4" }}
+                cursor={{ stroke: CHART_COLORS.sage, strokeDasharray: "3 4" }}
                 content={<RevenueTooltip />}
                 isAnimationActive={false}
               />
@@ -312,16 +323,11 @@ export default function RevenueCard({ model }: RevenueCardProps) {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#4f7a58"
+                stroke={CHART_COLORS.sage}
                 strokeWidth={2.5}
                 fill="url(#revFill)"
                 dot={false}
-                activeDot={{
-                  r: 5,
-                  fill: "#4f7a58",
-                  stroke: "#fbf9f4",
-                  strokeWidth: 2,
-                }}
+                activeDot={activeDot}
                 isAnimationActive={false}
               />
 
@@ -330,8 +336,8 @@ export default function RevenueCard({ model }: RevenueCardProps) {
                   x={peak.label}
                   y={peak.value}
                   r={4}
-                  fill="#4f7a58"
-                  stroke="#fbf9f4"
+                  fill={CHART_COLORS.sage}
+                  stroke={CHART_COLORS.card}
                   strokeWidth={2}
                 />
               )}

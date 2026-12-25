@@ -1,5 +1,6 @@
 import { formatNaira } from "../../lib/format";
 import type { RankedRow } from "../../lib/overview";
+import LongName from "../LongName";
 
 type RankedBarsProps = {
   rows: RankedRow[];
@@ -27,7 +28,7 @@ export default function RankedBars({
         return (
           <li className="ranked__row" key={row.name}>
             <div className="ranked__head">
-              <span className="ranked__name">{row.name}</span>
+              <span className="ranked__name"><LongName name={row.name} /></span>
               <span className="ranked__value">
                 {formatNaira(row.value)}
               </span>

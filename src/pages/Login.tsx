@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { LoginError, logLoginDebug } from "../api/auth";
+import ThemeToggle from "../components/shell/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -12,15 +13,19 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] =
     useState(false);
 
+  /* State updates arrive after a very fast second tap; this does not. */
+  const isSubmittingRef = useRef(false);
+
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
 
-    if (!password || isSubmitting) {
+    if (!password || isSubmittingRef.current) {
       return;
     }
 
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     setError("");
 
@@ -37,6 +42,7 @@ export default function Login() {
       );
       setIsSubmitting(false);
     } finally {
+      isSubmittingRef.current = false;
       setPassword("");
     }
   }
@@ -45,6 +51,10 @@ export default function Login() {
 
   return (
     <main className="login-page">
+      <div className="login-theme">
+        <ThemeToggle />
+      </div>
+
       <form
         className="login-card"
         onSubmit={handleSubmit}

@@ -43,13 +43,13 @@ export default function Lodging() {
         period={currentPeriod?.label}
       />
 
-      {isLoading ? (
+      {isLoading && !currentPeriod ? (
         <section className="chart-card" role="status">
           <p>Loading lodging analytics...</p>
         </section>
       ) : null}
 
-      {!isLoading && error ? (
+      {!isLoading && error && !currentPeriod ? (
         <section className="chart-card state-card" role="alert">
           <p className="chart-error">
             {error}
@@ -66,9 +66,7 @@ export default function Lodging() {
         </section>
       ) : null}
 
-      {!isLoading &&
-      !error &&
-      currentPeriod ? (
+      {currentPeriod ? (
         <>
           <section
             className="lodging-kpi-grid"

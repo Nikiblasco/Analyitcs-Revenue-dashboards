@@ -15,7 +15,8 @@ import {
   formatWeekdayDate,
   parseYmd,
 } from "../../lib/dates";
-import { formatNumber } from "../../lib/format";
+import { useBackToClose } from "../../hooks/useBackToClose";
+import { formatAxisNumber, formatNumber } from "../../lib/format";
 import { getLagosToday } from "../../lib/greeting";
 import {
   daysLeftText,
@@ -30,6 +31,7 @@ import {
   axisTick,
   gridProps,
 } from "../page/chartTheme";
+import { useTextScale } from "../../textScale";
 import StockChartTip from "./StockChartTip";
 import { StatusChip } from "./StockChips";
 
@@ -60,11 +62,15 @@ export default function DrinkSheet({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const gradientId = useId();
+  const textScale = useTextScale();
 
   const counts = useMemo(
     () => seriesForDrink(history.rows, row.drinkName),
     [history.rows, row.drinkName],
   );
+
+  // "1.1B" and "750.5K" need a little more room than "1,200".
+  const hasLargeCounts = counts.some((count) => count.closing >= 10_000);
 
   const recent = counts.slice(-TABLE_COUNTS).reverse();
 
@@ -90,6 +96,8 @@ export default function DrinkSheet({
   }, []);
 
   const close = () => dialogRef.current?.close();
+
+  useBackToClose(true, close);
 
   return (
     <dialog
@@ -142,7 +150,13 @@ export default function DrinkSheet({
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={counts}
-                  margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+                  margin={{
+                    top: 8,
+                    // Room for half of the last date.
+                    right: 8 + (textScale - 1) * 20,
+                    bottom: 0,
+                    left: 0,
+                  }}
                   accessibilityLayer={false}
                 >
                   <defs>
@@ -180,10 +194,10 @@ export default function DrinkSheet({
 
                   <YAxis
                     tick={axisTick}
-                    tickFormatter={formatNumber}
+                    tickFormatter={formatAxisNumber}
                     tickLine={false}
                     axisLine={false}
-                    width={36}
+                    width={(hasLargeCounts ? 46 : 36) * textScale}
                     tickCount={4}
                     allowDecimals={false}
                   />

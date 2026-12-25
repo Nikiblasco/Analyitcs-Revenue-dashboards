@@ -1,3 +1,4 @@
+import { RequestError, fetchText } from "./http";
 import { BAR_STOCK_HISTORY_URL, BAR_STOCK_LATEST_URL } from "../config";
 import {
   isStockHistory,
@@ -15,35 +16,35 @@ async function getJson(
   token: string,
   signal: AbortSignal,
 ): Promise<unknown> {
-  const response = await fetch(url, {
-    signal,
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
+  const { response, text } = await fetchText(
+    url,
+    {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
     },
-  });
+    signal,
+  );
 
   if (response.status === 401) {
     throw new StockUnauthorizedError("Session expired.");
   }
 
   if (!response.ok) {
-    throw new Error(
-      `Bar stock request failed with status ${response.status}.`,
+    throw new RequestError(
+      `The server had a problem (error ${response.status}). Please try again shortly.`,
     );
   }
 
   try {
-    return (await response.json()) as unknown;
-  } catch (parseError) {
-    if (signal.aborted) {
-      throw parseError;
-    }
-
+    return JSON.parse(text) as unknown;
+  } catch (cause) {
     // For example the site's index.html, when the route is not deployed.
-    throw new Error("The server sent an unexpected bar stock response.", {
-      cause: parseError,
-    });
+    throw new RequestError(
+      "The server sent an unexpected bar stock response.",
+      { cause },
+    );
   }
 }
 

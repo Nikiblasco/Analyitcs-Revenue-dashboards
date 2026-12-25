@@ -13,6 +13,7 @@ import { formatDayShortMonth, parseYmd } from "../../lib/dates";
 import { formatNumber } from "../../lib/format";
 import { aggregateSoldPerDay, type StockHistory } from "../../lib/stock";
 import { CHART_COLORS, axisTick, gridProps } from "../page/chartTheme";
+import { useTextScale } from "../../textScale";
 import StockChartTip from "./StockChartTip";
 
 function shortDate(value: string): string {
@@ -27,6 +28,8 @@ export default function SoldPerDayCard({
 }: {
   history: StockHistory;
 }) {
+  const textScale = useTextScale();
+
   const days = useMemo(
     () => aggregateSoldPerDay(history.rows),
     [history.rows],
@@ -76,7 +79,7 @@ export default function SoldPerDayCard({
               tickFormatter={formatNumber}
               tickLine={false}
               axisLine={false}
-              width={40}
+              width={40 * textScale}
               tickCount={4}
               allowDecimals={false}
             />

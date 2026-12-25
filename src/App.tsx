@@ -1,9 +1,10 @@
-import { useEffect, type ComponentType } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import type { ComponentType } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import OfflineCard from "./components/shell/OfflineCard";
 import { useAnalytics } from "./context/AnalyticsContext";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
+import { useScrollKeeper } from "./hooks/useScrollKeeper";
 import DashboardLayout from "./layout/DashboardLayout";
 import { NAV_ITEMS, type PageKey } from "./nav";
 import Bar from "./pages/Bar";
@@ -23,13 +24,9 @@ const PAGES: Record<PageKey, ComponentType> = {
   reports: Reports,
 };
 
-/** Back to the top whenever the route changes. */
-function ScrollToTop() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+/** Its own component, below the pages, so it runs once they are in place. */
+function ScrollKeeper() {
+  useScrollKeeper();
 
   return null;
 }
@@ -62,8 +59,8 @@ function AppRoutes() {
 export default function App() {
   return (
     <DashboardLayout>
-      <ScrollToTop />
       <AppRoutes />
+      <ScrollKeeper />
     </DashboardLayout>
   );
 }

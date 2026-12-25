@@ -1,12 +1,14 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
 import AvatarMenu from "../components/shell/AvatarMenu";
+import ConnectionNotice from "../components/shell/ConnectionNotice";
 import DateRangePill from "../components/shell/DateRangePill";
 import HeroCard from "../components/shell/HeroCard";
 import NavPills from "../components/shell/NavPills";
 import TabBar from "../components/shell/TabBar";
-import { useBreakpoint } from "../hooks/useBreakpoint";
+import ThemeToggle from "../components/shell/ThemeToggle";
+import { useBreakpoint, useShortLandscape } from "../hooks/useBreakpoint";
 import { PERIOD_PAGES, pageForPath } from "../nav";
 
 type DashboardLayoutProps = {
@@ -35,6 +37,9 @@ function Brand() {
  *                         content centred at about 1200px
  *   phone                 header row and floating tab bar, as on the Overview
  *
+ * A phone turned sideways (under 500px high), every page: header row, slim
+ * navigation down the left side, a low hero on the Overview.
+ *
  * The photo hero belongs to the Overview only.
  */
 export default function DashboardLayout({
@@ -47,13 +52,16 @@ export default function DashboardLayout({
   const showPeriod = PERIOD_PAGES.includes(currentPage);
   const isOverview = currentPage === "overview";
 
-  const isPhone = breakpoint === "phone";
-  const hasRail = isOverview && breakpoint === "desktop";
-  const hasTopBar = !isOverview && !isPhone;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isShort = useShortLandscape();
+  const isPhone = breakpoint === "phone" && !isShort;
+  const hasRail = isOverview && breakpoint === "desktop" && !isShort;
+  const hasTopBar = !isOverview && !isPhone && !isShort;
 
   const shellClass = [
     "shell",
-    `shell--${breakpoint}`,
+    isShort ? "shell--short" : `shell--${breakpoint}`,
     hasRail ? "shell--rail" : "",
     hasTopBar ? "shell--topbar" : "",
   ]
@@ -63,7 +71,12 @@ export default function DashboardLayout({
   const end = (
     <div className="shell-bar__end">
       {showPeriod && <DateRangePill />}
-      <AvatarMenu />
+      <ThemeToggle />
+      <AvatarMenu
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        showLinks={isPhone}
+      />
     </div>
   );
 
@@ -94,7 +107,7 @@ export default function DashboardLayout({
 
         {isOverview && <HeroCard variant="banner" />}
 
-        {breakpoint === "tablet" && (
+        {breakpoint === "tablet" && !isShort && (
           <NavPills />
         )}
       </>
@@ -117,12 +130,20 @@ export default function DashboardLayout({
         {header}
 
         <div className="shell-content" id="content" tabIndex={-1}>
+          <ConnectionNotice
+            source={currentPage === "stock" ? "stock" : "analytics"}
+          />
+
           {children}
         </div>
       </div>
 
       {isPhone && (
         <TabBar />
+      )}
+
+      {isShort && (
+        <TabBar variant="side" />
       )}
     </div>
   );

@@ -1,12 +1,19 @@
 /*
  * Design tokens: "Ivory & Sage".
  * Imported first in main.tsx so every other stylesheet can use them.
+ *
+ * Every colour in the app comes from this file. The light set is the default;
+ * the dark set further down replaces the same names. No other file may
+ * contain a colour, except the page background in index.html, which is needed
+ * before this stylesheet has loaded.
  */
 
 :root {
   /* ---- Surfaces and ink ---- */
   --bg: #f1ece0;
   --card: #fbf9f4;
+  /* Menus, the phone tab bar and the drink panel. */
+  --raised: var(--card);
   --card-border: #e4ddcc;
   --track: #ece6d6;
   --ink: #23291f;
@@ -19,6 +26,10 @@
   --warn: #a8741a;
   --danger: #b9402f;
 
+  /* Text and icons on a solid sage / danger fill. */
+  --on-accent: #fff;
+  --on-danger: #fff;
+
   /*
    * Text-safe variants (>= 4.5:1 on --bg and --card).
    * --muted, --sage, --terra and --warn are fine for fills, lines and
@@ -26,8 +37,73 @@
    */
   --muted-strong: #5b6252;
   --sage-text: #3d6a47;
+
+  /*
+   * Section labels, icons and small figures that are not a status. Same as
+   * the sage text in light, grey in dark.
+   */
+  --label: var(--sage-text);
+  --icon-empty: var(--sage);
   --terra-text: #a8492f;
   --warn-text: #8a5f10;
+
+  /* ---- Tints and outlines ---- */
+  --sage-area: rgba(79, 122, 88, 0.12);
+  --sage-track: rgba(79, 122, 88, 0.18);
+  --sage-cursor: rgba(79, 122, 88, 0.08);
+  --warn-tint: rgba(168, 116, 26, 0.09);
+  --warn-tint-strong: rgba(168, 116, 26, 0.16);
+  --warn-line: rgba(168, 116, 26, 0.45);
+  --warn-chip: rgba(168, 116, 26, 0.13);
+  --warn-chip-text: #7d550d;
+  --low-chip: rgba(201, 105, 74, 0.14);
+  --low-chip-text: #9a4029;
+  --danger-tint: rgba(185, 64, 47, 0.1);
+  --danger-tint-faint: rgba(185, 64, 47, 0.06);
+  --danger-line: rgba(185, 64, 47, 0.35);
+  --seg-active: var(--card);
+  --backdrop: rgba(35, 41, 31, 0.45);
+  --paper: #fff;
+
+  /* ---- Charts ---- */
+  --donut-rest: var(--track);
+  --rank-1: #4f7a58;
+  --rank-2: #c9694a;
+  --rank-3: #b08a2e;
+  --rank-4: #2f6f73;
+  --rank-5: #8a5a83;
+  --rank-6: #6b7a8f;
+  --rank-other: #cfc7b0;
+
+  /* Tooltips and small popovers */
+  --tip-bg: var(--ink);
+  --tip-text: var(--card);
+  --tip-muted: rgba(251, 249, 244, 0.82);
+  --tip-border: 0 solid transparent;
+
+  /* ---- Hero photo: always light text on a dark photo ---- */
+  --photo-filter: none;
+  --hero-fallback: linear-gradient(
+    160deg,
+    #7ea587 0%,
+    #4f7a58 55%,
+    #35583d 100%
+  );
+  --hero-scrim: linear-gradient(
+    to top,
+    rgba(16, 24, 14, 0.84) 0%,
+    rgba(16, 24, 14, 0.5) 38%,
+    rgba(16, 24, 14, 0.08) 72%
+  );
+  --on-photo: #fff;
+  --on-photo-lead: rgba(255, 255, 255, 0.92);
+  --on-photo-line: rgba(255, 255, 255, 0.94);
+  --on-photo-label: rgba(255, 255, 255, 0.82);
+  --photo-text-shadow: rgba(0, 0, 0, 0.35);
+  --photo-box: rgba(16, 24, 14, 0.5);
+  --photo-box-line: rgba(255, 255, 255, 0.22);
+  --photo-tag: rgba(255, 255, 255, 0.2);
+  --photo-skeleton: rgba(255, 255, 255, 0.28);
 
   /* ---- Shape and depth ---- */
   --radius-card: 22px;
@@ -35,6 +111,13 @@
   --shadow-card:
     0 1px 0 rgba(255, 255, 255, 0.8) inset,
     0 8px 20px rgba(70, 60, 30, 0.06);
+  --shadow-seg: 0 1px 3px rgba(70, 60, 30, 0.14);
+  --shadow-tip: 0 8px 20px rgba(35, 41, 31, 0.28);
+  --shadow-popover: 0 8px 24px rgba(35, 41, 31, 0.22);
+  --shadow-menu: 0 14px 34px rgba(70, 60, 30, 0.18);
+  --shadow-tabbar:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 12px 30px rgba(70, 60, 30, 0.18);
 
   /* ---- Type ---- */
   --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
@@ -46,12 +129,11 @@
   --page-max: 1320px;
   --gap: 16px;
   --tabbar-height: 64px;
+  --sidenav-width: 64px;
   --tap: 44px;
 
   /*
-   * Legacy names used by pages that have not been redesigned yet
-   * (Login, Lodging, Bar, Kitchen, Reports). They now point at the light
-   * values. Remove them page by page in R2.
+   * Legacy names used by the login page. They point at the values above.
    */
   --panel: var(--card);
   --panel-light: var(--sage-soft);
@@ -64,4 +146,93 @@
   color: var(--ink);
   background: var(--bg);
   color-scheme: light;
+}
+
+/*
+ * Dark: neutral charcoal greys; sage green is only an accent (active tab, main
+ * buttons, positive changes, chart series). Depth comes from lighter surfaces
+ * and thin borders, not shadows. data-theme is set by the script in index.html
+ * (before the first paint) and by src/theme.ts; both repeat --bg. "screen"
+ * keeps printed reports light.
+ */
+@media screen {
+  :root[data-theme="dark"] {
+    --bg: #161616;
+    --card: #1f1f1f;
+    --raised: #282828;
+    --card-border: #363636;
+    --track: #363636;
+    --ink: #f2f0ec;
+    --muted: #918d87;
+
+    --sage: #8fc09a;
+    /* The soft fill behind icons, chips and hovered rows. */
+    --sage-soft: #303030;
+    --terra: #e58e6c;
+    --warn: #dda94b;
+    --danger: #ec8576;
+    --on-accent: #161616;
+    --on-danger: #210d09;
+
+    --muted-strong: #aaa6a0;
+    --sage-text: #a6d0af;
+    --label: #c4c0b9;
+    --icon-empty: #918d87;
+    --terra-text: #eea287;
+    --warn-text: #e8bd6d;
+
+    --sage-area: rgba(143, 192, 154, 0.16);
+    --sage-track: #454545;
+    --sage-cursor: rgba(255, 255, 255, 0.06);
+    --warn-tint: rgba(221, 169, 75, 0.1);
+    --warn-tint-strong: rgba(221, 169, 75, 0.18);
+    --warn-line: rgba(221, 169, 75, 0.42);
+    --warn-chip: rgba(221, 169, 75, 0.17);
+    --warn-chip-text: #ecc47a;
+    --low-chip: rgba(229, 142, 108, 0.18);
+    --low-chip-text: #f1a98f;
+    --danger-tint: rgba(236, 133, 118, 0.14);
+    --danger-tint-faint: rgba(236, 133, 118, 0.08);
+    --danger-line: rgba(236, 133, 118, 0.4);
+    --seg-active: #505050;
+    --backdrop: rgba(0, 0, 0, 0.62);
+
+    --donut-rest: #7a7a7a;
+    --rank-1: #8fc09a;
+    --rank-2: #e58e6c;
+    --rank-3: #e3c65f;
+    --rank-4: #3f9ca3;
+    --rank-5: #c48fc0;
+    --rank-6: #8ea6d0;
+    --rank-other: #807d78;
+
+    --tip-bg: #333333;
+    --tip-text: #f2f0ec;
+    --tip-muted: rgba(242, 240, 236, 0.8);
+    --tip-border: 1px solid #4c4c4c;
+
+    --photo-filter: brightness(0.82);
+    --hero-fallback: linear-gradient(
+      160deg,
+      #4a4a4a 0%,
+      #333333 55%,
+      #222222 100%
+    );
+    --hero-scrim: linear-gradient(
+      to top,
+      rgba(16, 16, 16, 0.84) 0%,
+      rgba(16, 16, 16, 0.5) 38%,
+      rgba(16, 16, 16, 0.08) 72%
+    );
+    --photo-box: rgba(16, 16, 16, 0.5);
+
+    --shadow-card: 0 0 0 transparent;
+    --shadow-seg: 0 0 0 transparent;
+    --shadow-tip: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-popover: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-menu: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --shadow-tabbar: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+    color-scheme: dark;
+  }
 }

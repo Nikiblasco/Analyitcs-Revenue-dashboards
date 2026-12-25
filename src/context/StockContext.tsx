@@ -40,15 +40,22 @@ export function StockProvider({ children }: { children: ReactNode }) {
   const [historyRequests, setHistoryRequests] = useState(0);
 
   const hasLoadedRef = useRef(false);
+  /* A request is running: asking again meanwhile does nothing. */
+  const isBusyRef = useRef(false);
+  const isHistoryBusyRef = useRef(false);
   /* The count date the loaded history belongs to. */
   const historyAsOfRef = useRef<string | null>(null);
 
   const refreshStock = useCallback(() => {
-    setRefreshKey((current) => current + 1);
+    if (!isBusyRef.current) {
+      setRefreshKey((current) => current + 1);
+    }
   }, []);
 
   const requestHistory = useCallback(() => {
-    setHistoryRequests((current) => current + 1);
+    if (!isHistoryBusyRef.current) {
+      setHistoryRequests((current) => current + 1);
+    }
   }, []);
 
   /* ---------- /latest ---------- */
@@ -61,6 +68,7 @@ export function StockProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      isBusyRef.current = true;
       setIsRefreshing(true);
 
       if (!hasLoadedRef.current) {
@@ -106,6 +114,7 @@ export function StockProvider({ children }: { children: ReactNode }) {
         }
       } finally {
         if (!controller.signal.aborted) {
+          isBusyRef.current = false;
           setIsLoading(false);
           setIsRefreshing(false);
         }
@@ -115,6 +124,7 @@ export function StockProvider({ children }: { children: ReactNode }) {
     void loadLatest();
 
     return () => {
+      isBusyRef.current = false;
       controller.abort();
     };
   }, [refreshKey, token, expireSession]);
@@ -181,6 +191,8 @@ export function StockProvider({ children }: { children: ReactNode }) {
 
     const controller = new AbortController();
 
+    isHistoryBusyRef.current = true;
+
     fetchStockHistory(token, controller.signal)
       .then((next) => {
         if (controller.signal.aborted) {
@@ -208,9 +220,15 @@ export function StockProvider({ children }: { children: ReactNode }) {
         // History of an older count would contradict the list: hide it.
         historyAsOfRef.current = null;
         setHistory(null);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          isHistoryBusyRef.current = false;
+        }
       });
 
     return () => {
+      isHistoryBusyRef.current = false;
       controller.abort();
     };
   }, [asOf, expireSession, historyRequests, token]);

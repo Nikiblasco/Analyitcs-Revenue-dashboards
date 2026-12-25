@@ -93,7 +93,7 @@ export default defineConfig(({ mode }) => {
           start_url: './',
           scope: './',
           display: 'standalone',
-          orientation: 'portrait-primary',
+          orientation: 'any',
           background_color: '#0a2a22',
           theme_color: '#f1ece0',
           lang: 'en',

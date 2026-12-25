@@ -206,23 +206,6 @@ export default function Dashboard() {
 
       <InstallHint />
 
-      {state.staleError && (
-        <div className="ov-banner" role="status">
-          <span>
-            We couldn&apos;t refresh the numbers, so these may be out of
-            date.
-          </span>
-
-          <button
-            type="button"
-            className="btn-sage btn-sage--small"
-            onClick={state.retry}
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
       {content}
     </div>
   );

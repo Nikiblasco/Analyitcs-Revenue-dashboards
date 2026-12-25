@@ -28,8 +28,14 @@ export default function DateRangePill() {
     >
       <CalendarDays size={16} aria-hidden="true" />
       <span aria-hidden="true">
-        {text}
-        <span className="date-pill__year">, {year}</span>
+        <span className="date-pill__full">
+          {text}
+          <span className="date-pill__year">, {year}</span>
+        </span>
+        {/* Narrow phones and large text: just the days. */}
+        <span className="date-pill__short">
+          {today.day === 1 ? text : `1–${today.day}`}
+        </span>
       </span>
     </span>
   );

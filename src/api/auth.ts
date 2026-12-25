@@ -1,4 +1,5 @@
 import { ADMIN_TOKEN_URL } from "../config";
+import { fetchText } from "./http";
 
 export type Session = {
   token: string;
@@ -55,20 +56,23 @@ export async function requestToken(
   remember = false,
 ): Promise<Session> {
   let response: Response;
+  let raw: string;
 
   try {
-    response = await fetch(ADMIN_TOKEN_URL, {
+    ({ response, text: raw } = await fetchText(ADMIN_TOKEN_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
       body: JSON.stringify({ password, remember }),
-    });
+    }));
   } catch (networkError) {
     logLoginDebug(`Request to ${ADMIN_TOKEN_URL} failed`, networkError);
     throw new LoginError(
-      "Could not reach the server. Check your connection; if it persists, the server may be blocking this site (CORS).",
+      networkError instanceof Error
+        ? networkError.message
+        : "Could not reach the server. Check your connection.",
     );
   }
 
@@ -103,10 +107,9 @@ export async function requestToken(
     );
   }
 
-  // Read as text first so a non-JSON body (e.g. the site's index.html from
+  // Read as text so a non-JSON body (e.g. the site's index.html from
   // an SPA fallback when the route is not deployed) gives a clear error.
   const contentType = response.headers.get("Content-Type") ?? "";
-  const raw = await response.text();
 
   let body: TokenResponse;
   try {

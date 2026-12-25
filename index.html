@@ -16,6 +16,41 @@
       content="default"
     />
     <meta name="apple-mobile-web-app-title" content="Luxarna" />
+    <!--
+      Theme before the first paint, so dark mode never flashes white.
+      Same storage key and colours as src/theme.ts and styles/tokens.css.
+    -->
+    <style>
+      html {
+        background: #f1ece0;
+      }
+      @media screen {
+        html[data-theme="dark"] {
+          background: #161616;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem("nikis-analytics.theme");
+        } catch (error) {
+          /* Blocked storage: follow the system. */
+        }
+        var dark =
+          choice === "dark" ||
+          (choice !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        if (dark) {
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute("content", "#161616");
+        }
+      })();
+    </script>
     <title>Luxarna Analytics</title>
   </head>
   <body>

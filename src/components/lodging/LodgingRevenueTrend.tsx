@@ -21,6 +21,8 @@ import { useAnalytics } from "../../context/AnalyticsContext";
 import { periodDayCount } from "../../lib/dates";
 import { getLagosToday } from "../../lib/greeting";
 import { formatNaira, formatCompactNaira } from "../../lib/format";
+import { NOT_AVAILABLE } from "../../lib/periods";
+import { useTextScale } from "../../textScale";
 import {
   sinceLabel,
   yearToDateNote,
@@ -106,11 +108,11 @@ export default function LodgingRevenueTrend() {
     currentPeriod,
     previousPeriod,
     monthlyLodgingRevenue,
-    isLoading,
-    error,
+    yearStatus,
   } = useAnalytics();
 
   const yearToDate = useYearToDate();
+  const textScale = useTextScale();
 
   const currentLodgingRevenue =
     getLodgingRevenue(
@@ -128,7 +130,7 @@ export default function LodgingRevenueTrend() {
           previousLodgingRevenue) /
           previousLodgingRevenue) *
         100
-      : currentLodgingRevenue > 0
+      : previousPeriod && currentLodgingRevenue > 0
         ? 100
         : 0;
 
@@ -204,7 +206,7 @@ const lowestMonth =
   );
 
 
-  if (isLoading) {
+  if (yearStatus === "loading") {
     return (
       <section className="lodging-revenue-section">
         <div className="lodging-section-heading">
@@ -235,10 +237,7 @@ const lowestMonth =
     );
   }
 
-  if (
-    error &&
-    monthlyLodgingRevenue.length === 0
-  ) {
+  if (yearStatus === "failed") {
     return (
       <section className="lodging-revenue-section">
         <div className="lodging-section-heading">
@@ -259,7 +258,9 @@ const lowestMonth =
             Unable to load lodging revenue
           </strong>
 
-          <p>{error}</p>
+          <p>
+            The monthly figures could not be loaded.
+          </p>
         </div>
       </section>
     );
@@ -325,9 +326,9 @@ const lowestMonth =
             <span>Previous period</span>
 
             <strong>
-              {formatNaira(
-                previousLodgingRevenue,
-              )}
+              {previousPeriod
+                ? formatNaira(previousLodgingRevenue)
+                : NOT_AVAILABLE}
             </strong>
 
             <small>
@@ -361,9 +362,9 @@ const lowestMonth =
                     "decrease"
                   ? "−"
                   : ""}
-              {formatPercentage(
-                revenueChangePercent,
-              )}
+              {previousPeriod
+                ? formatPercentage(revenueChangePercent)
+                : NOT_AVAILABLE}
             </strong>
 
             <small>
@@ -536,7 +537,7 @@ const lowestMonth =
                 axisLine={false}
                 tickLine={false}
                 tick={axisTick}
-                width={72}
+                width={72 * textScale}
                 tickFormatter={
                   formatCompactNaira
                 }

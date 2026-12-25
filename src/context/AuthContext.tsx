@@ -2,7 +2,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -12,6 +11,7 @@ import {
   requestToken,
   type Session,
 } from "../api/auth";
+import { clearPageState } from "../hooks/usePageState";
 
 /*
  * The token lives in React state. Only when the user ticks "Keep me signed
@@ -121,40 +121,24 @@ export function AuthProvider({
 
   const logout = useCallback(() => {
     clearStoredSession();
+    clearPageState();
     setSession(null);
     setNotice("");
   }, []);
 
   const expireSession = useCallback(() => {
     clearStoredSession();
+    clearPageState();
     setSession(null);
     setNotice(SESSION_EXPIRED_MESSAGE);
   }, []);
 
   /*
-   * Return to the login screen as soon as the
-   * token's lifetime ends, rather than waiting
-   * for the next request to fail with 401.
+   * There is no timer for the end of the token's lifetime on purpose: only
+   * the server's 401 logs the person out (within a minute, at the next
+   * refresh). A timer would also do it offline or with a wrong device clock,
+   * and take the last numbers off the screen.
    */
-  useEffect(() => {
-    if (!session) {
-      return;
-    }
-
-    const msUntilExpiry =
-      session.expiresAt * 1000 - Date.now();
-
-    // setTimeout fires immediately for delays above 2^31-1 ms (~24.8 days),
-    // so clamp; a token that long-lived still fails with 401 when it lapses.
-    const timer = window.setTimeout(
-      expireSession,
-      Math.min(Math.max(msUntilExpiry, 0), 2_147_483_647),
-    );
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [session, expireSession]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

@@ -20,6 +20,11 @@ const compactNairaFormatter = new Intl.NumberFormat(LOCALE, {
 
 const numberFormatter = new Intl.NumberFormat(LOCALE);
 
+const compactNumberFormatter = new Intl.NumberFormat(LOCALE, {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
 /** 1234567 -> "₦1,234,567" */
 export function formatNaira(value: number): string {
   return nairaFormatter.format(value);
@@ -33,6 +38,18 @@ export function formatCompactNaira(value: number): string {
 /** 1234567 -> "1,234,567" */
 export function formatNumber(value: number): string {
   return numberFormatter.format(value);
+}
+
+/** Longer than "₦999,999,999": needs smaller text in a small card. */
+export function isLongAmount(text: string): boolean {
+  return text.length > 12;
+}
+
+/** For chart axes: 1,200 as it is, 1200000 -> "1.2M". */
+export function formatAxisNumber(value: number): string {
+  return value < 10_000
+    ? formatNumber(value)
+    : compactNumberFormatter.format(value);
 }
 
 /** 12.345 -> "12.3%" */

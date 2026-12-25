@@ -49,3 +49,25 @@ export function useBreakpoint(): Breakpoint {
     getServerSnapshot,
   );
 }
+
+/*
+ * A phone turned sideways: wide, but under 500px high. The same query is
+ * used in styles/shell.css.
+ */
+const SHORT_QUERY = "(orientation: landscape) and (max-height: 499px)";
+
+function subscribeShort(onChange: () => void): () => void {
+  const short = window.matchMedia(SHORT_QUERY);
+
+  short.addEventListener("change", onChange);
+
+  return () => short.removeEventListener("change", onChange);
+}
+
+export function useShortLandscape(): boolean {
+  return useSyncExternalStore(
+    subscribeShort,
+    () => window.matchMedia(SHORT_QUERY).matches,
+    () => false,
+  );
+}

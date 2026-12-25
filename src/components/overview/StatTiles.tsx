@@ -1,4 +1,9 @@
-import { formatNaira, formatNumber, formatPercent } from "../../lib/format";
+import {
+  formatNaira,
+  formatNumber,
+  formatPercent,
+  isLongAmount,
+} from "../../lib/format";
 import type { OverviewModel } from "../../lib/overview";
 import CountUp from "./CountUp";
 import Sparkline from "./Sparkline";
@@ -16,7 +21,9 @@ function StatTile({ label, value, format, sub, spark }: StatTileProps) {
     <div className="ov-card stat-tile">
       <h3 className="ov-label">{label}</h3>
 
-      <p className="stat-tile__value">
+      <p
+        className={`stat-tile__value${isLongAmount(format(value)) ? " is-long" : ""}`}
+      >
         <CountUp value={value} format={format} />
       </p>
 

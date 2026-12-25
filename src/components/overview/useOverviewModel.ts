@@ -10,15 +10,12 @@ export type OverviewState = {
   isInitialLoading: boolean;
   /** True when a request failed and there is nothing to show. */
   hasFailed: boolean;
-  /** Set when a refresh failed but older data is still on screen. */
-  staleError: string;
   error: string;
   retry: () => void;
 };
 
 /**
- * The context sets isLoading on every 60-second refresh, so the skeleton
- * is only for the first load (isLoading with no data yet).
+ * The skeleton is only for the first load (isLoading with no data yet).
  */
 export function useOverviewModel(): OverviewState {
   const {
@@ -81,7 +78,6 @@ export function useOverviewModel(): OverviewState {
     model,
     isInitialLoading: isLoading && !currentPeriod,
     hasFailed: Boolean(error) && !currentPeriod,
-    staleError: currentPeriod ? error : "",
     error,
     retry: refreshAnalytics,
   };

@@ -1,4 +1,4 @@
-import { formatNaira } from "../../lib/format";
+import { formatNaira, isLongAmount } from "../../lib/format";
 import {
   sinceLabel,
   yearToDateNote,
@@ -71,10 +71,14 @@ export default function YearToDateCard({
               ? yearToDateNote(part.figure, year)
               : null;
 
+            const amount = formatNaira(part.figure.amount);
+
             return (
               <div className="ytd-card__part" key={part.label}>
                 <dt>{part.label}</dt>
-                <dd>{formatNaira(part.figure.amount)}</dd>
+                <dd className={isLongAmount(amount) ? "is-long" : undefined}>
+                  {amount}
+                </dd>
                 {partNote && <dd className="ytd-card__note">{partNote}</dd>}
               </div>
             );

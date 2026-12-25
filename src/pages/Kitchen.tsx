@@ -24,10 +24,7 @@ import {
   YAxis,
 } from "recharts";
 
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useMemo } from "react";
 
 import RankingDonut from "../components/page/RankingDonut";
 import YearToDateCard from "../components/page/YearToDateCard";
@@ -42,8 +39,12 @@ import {
   gridProps,
   inkTooltip,
 } from "../components/page/chartTheme";
+import LongName from "../components/LongName";
 import TrendBadge from "../components/TrendBadge";
 import { useAnalytics } from "../context/AnalyticsContext";
+import { usePageState } from "../hooks/usePageState";
+import { NOT_AVAILABLE, periodOptions } from "../lib/periods";
+import { useTextScale } from "../textScale";
 import {
   calculatePercentageChange,
   formatCompactNaira,
@@ -95,7 +96,7 @@ export default function Kitchen() {
   const [
     selectedPeriodStart,
     setSelectedPeriodStart,
-  ] = useState("");
+  ] = usePageState("kitchen.period", "");
 
   const selectedPeriod =
     reportPeriods.find(
@@ -193,24 +194,28 @@ export default function Kitchen() {
       : 0;
 
   const revenueChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       kitchenRevenue,
       previousKitchenRevenue,
     );
 
   const salesChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       totalSales,
       previousTotalSales,
     );
 
   const itemsChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       totalItemsSold,
       previousItemsSold,
     );
 
   const averageSaleChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       averageSaleValue,
       previousAverageSaleValue,
@@ -271,17 +276,19 @@ export default function Kitchen() {
   ======================================================= */
 
   const [searchQuery, setSearchQuery] =
-    useState("");
+    usePageState("kitchen.search", "");
 
   const [
     selectedMenuItemName,
     setSelectedMenuItemName,
-  ] = useState("");
+  ] = usePageState("kitchen.item", "");
 
   const normalizedSearch =
     searchQuery.trim().toLowerCase();
 
   const yearToDate = useYearToDate();
+
+  const textScale = useTextScale();
 
   const searchResults = useMemo(() => {
     if (!normalizedSearch) {
@@ -417,10 +424,7 @@ export default function Kitchen() {
             setSelectedPeriodStart(value);
             clearSearch();
           }}
-          options={reportPeriods.map((period) => ({
-            value: period.start,
-            label: period.label,
-          }))}
+          options={periodOptions(reportPeriods, selectedPeriod)}
           ariaLabel="Select Kitchen reporting period"
         />
 
@@ -428,6 +432,7 @@ export default function Kitchen() {
           type="button"
           className="pg-btn"
           onClick={refreshAnalytics}
+          aria-busy={isRefreshing}
           aria-label="Refresh Kitchen analytics"
         >
           <RefreshCw
@@ -439,21 +444,6 @@ export default function Kitchen() {
         </button>
       </PageHeader>
 
-      {error && (
-        <section className="kitchen-inline-alert">
-          <span>
-            Some analytics may be
-            temporarily outdated.
-          </span>
-
-          <button
-            type="button"
-            onClick={refreshAnalytics}
-          >
-            Retry
-          </button>
-        </section>
-      )}
 
       {/* ===================================================
           KPIs
@@ -665,9 +655,9 @@ export default function Kitchen() {
                 </span>
 
                 <strong>
-                  {formatNaira(
-                    previousKitchenRevenue,
-                  )}
+                  {comparisonPeriod
+                    ? formatNaira(previousKitchenRevenue)
+                    : NOT_AVAILABLE}
                 </strong>
               </div>
             </div>
@@ -833,9 +823,7 @@ export default function Kitchen() {
           {highestRevenueItem ? (
             <div className="kitchen-menu-leader">
               <strong>
-                {
-                  highestRevenueItem.menuItem
-                }
+                <LongName name={highestRevenueItem.menuItem} />
               </strong>
 
               <span>
@@ -878,7 +866,7 @@ export default function Kitchen() {
           {mostSoldItem ? (
             <div className="kitchen-menu-leader">
               <strong>
-                {mostSoldItem.menuItem}
+                <LongName name={mostSoldItem.menuItem} />
               </strong>
 
               <span>
@@ -1050,9 +1038,7 @@ export default function Kitchen() {
                       </span>
 
                       <h3>
-                        {
-                          item.menuItem
-                        }
+                        <LongName name={item.menuItem} />
                       </h3>
                     </div>
 
@@ -1264,7 +1250,7 @@ export default function Kitchen() {
                 <YAxis tick={axisTick}
                   tickLine={false}
                   axisLine={false}
-                  width={68}
+                  width={68 * textScale}
                   tickFormatter={(
                     value,
                   ) =>
@@ -1420,7 +1406,7 @@ export default function Kitchen() {
                       }
                     >
                       <div>
-                        <strong>
+                        <strong className="is-two-lines">
                           {
                             item.menuItem
                           }

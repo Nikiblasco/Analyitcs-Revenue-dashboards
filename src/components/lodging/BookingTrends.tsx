@@ -24,6 +24,8 @@ import {
 } from "../../context/AnalyticsContext";
 import { formatDayMonth, formatShortDate, parseYmd } from "../../lib/dates";
 import { formatNaira } from "../../lib/format";
+import { NOT_AVAILABLE } from "../../lib/periods";
+import { useTextScale } from "../../textScale";
 import {
   CHART_COLORS,
   axisTick,
@@ -140,6 +142,7 @@ function DailyRoomNights({
   daily: DailyRevenuePoint[] | undefined;
 }) {
   const points = toNightsPoints(daily);
+  const textScale = useTextScale();
 
   if (points.length === 0) {
     return null;
@@ -187,7 +190,7 @@ function DailyRoomNights({
             />
 
             <YAxis
-              width={28}
+              width={28 * textScale}
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
@@ -198,7 +201,7 @@ function DailyRoomNights({
 
             <Tooltip
               content={<NightsTooltip />}
-              cursor={{ fill: "rgba(79, 122, 88, 0.08)" }}
+              cursor={{ fill: CHART_COLORS.cursor }}
               isAnimationActive={false}
             />
 
@@ -249,14 +252,16 @@ export default function BookingTrends() {
       ? lodgingRevenue / currentBookings
       : 0;
 
-  const bookingChange =
-    currentBookings - previousBookings;
+  // Without the previous period there is no change to report.
+  const bookingChange = previousPeriod
+    ? currentBookings - previousBookings
+    : 0;
 
   const bookingChangePercent =
     previousBookings > 0
       ? (bookingChange / previousBookings) *
         100
-      : currentBookings > 0
+      : previousPeriod && currentBookings > 0
         ? 100
         : 0;
 
@@ -371,7 +376,9 @@ export default function BookingTrends() {
           <div>
             <span>Previous bookings</span>
 
-            <strong>{previousBookings}</strong>
+            <strong>
+              {previousPeriod ? previousBookings : NOT_AVAILABLE}
+            </strong>
 
             <small>
               {previousPeriod?.label ??
@@ -404,9 +411,9 @@ export default function BookingTrends() {
                     "decrease"
                   ? "−"
                   : ""}
-              {formatPercent(
-                bookingChangePercent,
-              )}
+              {previousPeriod
+                ? formatPercent(bookingChangePercent)
+                : NOT_AVAILABLE}
             </strong>
 
             <small>
@@ -475,7 +482,9 @@ export default function BookingTrends() {
           <span>Booking insight</span>
 
           <h3>
-            {trendDirection === "increase"
+            {!previousPeriod
+              ? "No comparison available."
+              : trendDirection === "increase"
               ? "Booking demand increased."
               : trendDirection === "decrease"
                 ? "Booking demand declined."
@@ -483,7 +492,9 @@ export default function BookingTrends() {
           </h3>
 
           <p>
-            {trendDirection === "increase"
+            {!previousPeriod
+              ? "The previous period could not be loaded."
+              : trendDirection === "increase"
               ? `Bookings increased by ${formatPercent(
                   bookingChangePercent,
                 )} compared with ${

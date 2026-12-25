@@ -1,14 +1,33 @@
 import { LogOut } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { NavLink } from "react-router-dom";
 
 import { GREETING_NAME } from "../../config";
 import { useAnalytics } from "../../context/AnalyticsContext";
 import { useAuth } from "../../context/AuthContext";
-import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useMinuteTick } from "../../hooks/useMinuteTick";
 import { latestRecordDate } from "../../lib/overview";
 import { NAV_ITEMS } from "../../nav";
+import {
+  setThemeChoice,
+  useThemeChoice,
+  type ThemeChoice,
+} from "../../theme";
+
+const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+type AvatarMenuProps = {
+  /* Held by the layout, so turning the phone keeps the menu open. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Also list the pages that have no slot in the tab bar. */
+  showLinks: boolean;
+};
 
 /** "Mrs. Eguruanya" -> "E" (first letter of the last word). */
 function getInitial(name: string): string {
@@ -38,23 +57,28 @@ function describeAge(lastUpdated: number, now: Date): string {
 
 /*
  * Avatar menu: who is signed in, how fresh the records are, when the numbers
- * were last refreshed, and Log out. On phones it also links to the pages that
+ * were last refreshed, the theme, and Log out. On phones it also links to the pages that
  * have no slot in the tab bar (phoneTab: false in nav.ts).
  * The "Records up to date through" line comes from the latest day in the
  * daily series with revenue; it is hidden when there is no daily series.
  */
-export default function AvatarMenu() {
+export default function AvatarMenu({
+  open,
+  onOpenChange: setOpen,
+  showLinks,
+}: AvatarMenuProps) {
   const { logout } = useAuth();
   const { currentPeriod, lastUpdated, refreshFailed } = useAnalytics();
   const now = useMinuteTick();
-  const isPhone = useBreakpoint() === "phone";
-  const [open, setOpen] = useState(false);
+  const theme = useThemeChoice();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   const updatedThrough = latestRecordDate(currentPeriod?.data.dailyRevenue);
+
+  useBackToClose(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) {
@@ -81,7 +105,7 @@ export default function AvatarMenu() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   return (
     <div className="avatar-menu" ref={rootRef}>
@@ -93,7 +117,7 @@ export default function AvatarMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!open)}
       >
         {getInitial(GREETING_NAME)}
       </button>
@@ -118,7 +142,7 @@ export default function AvatarMenu() {
             )}
           </div>
 
-          {isPhone &&
+          {showLinks &&
             NAV_ITEMS.filter((item) => !item.phoneTab).map((item) => {
               const Icon = item.icon;
 
@@ -126,6 +150,8 @@ export default function AvatarMenu() {
                 <NavLink
                   key={item.page}
                   to={item.path}
+                  /* Takes the place of the open menu's history entry. */
+                  replace
                   role="menuitem"
                   className="avatar-item"
                   onClick={() => setOpen(false)}
@@ -135,6 +161,27 @@ export default function AvatarMenu() {
                 </NavLink>
               );
             })}
+
+          <div className="theme-choice" role="group" aria-label="Theme">
+            <span className="theme-choice__label" aria-hidden="true">
+              Theme
+            </span>
+
+            <div className="seg">
+              {THEMES.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={theme === value}
+                  className={theme === value ? "seg__tab is-active" : "seg__tab"}
+                  onClick={() => setThemeChoice(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <button
             type="button"

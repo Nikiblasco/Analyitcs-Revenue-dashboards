@@ -8,6 +8,7 @@ import {
 import { Info } from "lucide-react";
 
 import { TOTAL_ROOMS } from "../../config";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { formatRangeCompact } from "../../lib/dates";
 import { formatNumber } from "../../lib/format";
 import type { OverviewModel } from "../../lib/overview";
@@ -27,6 +28,8 @@ function InfoPopover({ text }: { text: string }) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverId = useId();
+
+  useBackToClose(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) {

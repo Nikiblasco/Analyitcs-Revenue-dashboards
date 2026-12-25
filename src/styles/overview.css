@@ -24,7 +24,7 @@
 }
 
 .ov-label {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.09em;
@@ -34,7 +34,7 @@
 
 .ov-empty {
   margin-top: 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--muted-strong);
 }
@@ -112,7 +112,7 @@
 
 .latest__sub {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
@@ -145,20 +145,20 @@
 }
 
 .latest__desc {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .latest__date {
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
 .latest__amount {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
   white-space: nowrap;
   color: var(--ink);
 }
@@ -176,7 +176,7 @@
 .rev-card__total {
   margin-top: 10px;
   font-family: var(--font-display);
-  font-size: clamp(36px, 10vw, 44px);
+  font-size: clamp(2.25rem, 10vw, 2.75rem);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -185,14 +185,14 @@
 
 .rev-card__split {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--muted-strong);
 }
 
 .rev-card__note {
   margin-top: 14px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -207,7 +207,7 @@
 
 @media (min-width: 1100px) {
   .rev-card__total {
-    font-size: 52px;
+    font-size: 3.25rem;
   }
 
   .rev-chart__plot {
@@ -241,7 +241,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--muted-strong);
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -255,10 +255,10 @@
 }
 
 .seg__tab.is-active {
-  background: var(--card);
+  background: var(--seg-active);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(70, 60, 30, 0.14);
+  box-shadow: var(--shadow-seg);
 }
 
 @media (max-width: 699px) {
@@ -282,19 +282,20 @@
   gap: 3px;
   padding: 9px 13px;
   border-radius: 12px;
-  background: var(--ink);
-  color: var(--card);
-  box-shadow: 0 8px 20px rgba(35, 41, 31, 0.28);
+  border: var(--tip-border);
+  background: var(--tip-bg);
+  color: var(--tip-text);
+  box-shadow: var(--shadow-tip);
 }
 
 .chart-tip__date {
-  font-size: 12px;
-  color: rgba(251, 249, 244, 0.82);
+  font-size: 0.75rem;
+  color: var(--tip-muted);
 }
 
 .chart-tip__value {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 
@@ -316,7 +317,7 @@
 .stat-tile__value {
   margin-top: 8px;
   font-family: var(--font-display);
-  font-size: clamp(18px, 5.2vw, 24px);
+  font-size: clamp(1.125rem, 5.2vw, 1.5rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -326,7 +327,7 @@
 
 .stat-tile__sub {
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.35;
   color: var(--muted-strong);
 }
@@ -335,8 +336,13 @@
   margin-top: auto;
 }
 
+/* Amounts in the billions, in the small tiles. */
+.stat-tile__value.is-long {
+  font-size: clamp(0.875rem, 4vw, 1.5rem);
+}
+
 .stat-tile--wide .stat-tile__value {
-  font-size: 30px;
+  font-size: 1.875rem;
 }
 
 .stat-tile--wide {
@@ -370,7 +376,7 @@
 }
 
 .spark__area {
-  fill: rgba(79, 122, 88, 0.12);
+  fill: var(--sage-area);
   stroke: none;
 }
 
@@ -393,8 +399,8 @@
 .donut__chart {
   position: relative;
   flex: none;
-  width: 104px;
-  height: 104px;
+  width: 6.5rem;
+  height: 6.5rem;
 }
 
 @media (max-width: 1099px) {
@@ -403,8 +409,8 @@
   }
 
   .donut__chart {
-    width: 132px;
-    height: 132px;
+    width: 8.25rem;
+    height: 8.25rem;
   }
 }
 
@@ -415,7 +421,7 @@
 }
 
 .donut__track {
-  stroke: var(--track);
+  stroke: var(--donut-rest);
 }
 
 .donut__value {
@@ -433,14 +439,14 @@
 
 .donut__percent {
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: 1.6875rem;
   font-weight: 600;
   line-height: 1;
 }
 
 .donut__caption {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   color: var(--muted-strong);
 }
 
@@ -461,12 +467,12 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
 .donut__legend-text strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   white-space: nowrap;
   font-weight: 600;
   color: var(--ink);
@@ -489,7 +495,7 @@
 }
 
 .dot--track {
-  background: var(--track);
+  background: var(--donut-rest);
   box-shadow: inset 0 0 0 1px var(--card-border);
 }
 
@@ -512,14 +518,14 @@
 
 .ranked__name {
   min-width: 0;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .ranked__value {
   flex: none;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -549,7 +555,7 @@
 .ranked__meta {
   display: block;
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -558,7 +564,7 @@
 .fd__total {
   margin-top: 10px;
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -601,13 +607,13 @@
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
 .split-legend strong {
   grid-column: 2;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -631,13 +637,13 @@
 
 .ov-message__title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.2;
 }
 
 .ov-message__detail {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted-strong);
   overflow-wrap: anywhere;
 }
@@ -648,10 +654,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 10px 10px 16px;
-  border: 1px solid rgba(168, 116, 26, 0.45);
+  border: 1px solid var(--warn-line);
   border-radius: 16px;
-  background: rgba(168, 116, 26, 0.09);
-  font-size: 14px;
+  background: var(--warn-tint);
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 
@@ -665,8 +671,8 @@
   border: 0;
   border-radius: 999px;
   background: var(--sage);
-  color: #fff;
-  font-size: 15px;
+  color: var(--on-accent);
+  font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -675,10 +681,15 @@
   background: var(--sage-text);
 }
 
+.btn-sage:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
 .btn-sage--small {
   flex: none;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* ---------- Skeletons ---------- */
@@ -827,7 +838,7 @@
 
 .donut-card__lead {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink);
@@ -835,7 +846,7 @@
 
 .donut-card__detail {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.4;
   color: var(--muted-strong);
 }
@@ -878,11 +889,12 @@
   max-width: 220px;
   padding: 10px 13px;
   border-radius: 12px;
-  background: var(--ink);
-  font-size: 13px;
+  border: var(--tip-border);
+  background: var(--tip-bg);
+  font-size: 0.8125rem;
   line-height: 1.4;
-  color: var(--card);
-  box-shadow: 0 8px 24px rgba(35, 41, 31, 0.22);
+  color: var(--tip-text);
+  box-shadow: var(--shadow-popover);
 }
 
 /* Since 1 Jan line under the total */
@@ -892,7 +904,7 @@
   align-items: baseline;
   gap: 2px 10px;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted-strong);
 }
 
@@ -904,14 +916,14 @@
 }
 
 .rev-card__ytd small {
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   font-style: italic;
 }
 
 /* "of nights sold" must fit inside the ring */
 .donut__caption {
-  max-width: 78px;
-  font-size: 11px;
+  max-width: 4.875rem;
+  font-size: 0.6875rem;
   line-height: 1.2;
   text-align: center;
 }
@@ -940,14 +952,14 @@
 
 .install-hint__title {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .install-hint__text p {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--muted-strong);
 }
@@ -968,4 +980,90 @@
 
 .install-hint__close:hover {
   background: var(--sage-soft);
+}
+
+/* ---------- Slow connection / failed refresh ---------- */
+
+.connection-notice {
+  margin-bottom: var(--gap);
+}
+
+.connection-notice > span {
+  min-height: 24px;
+}
+
+/* ---------- Phone sideways ---------- */
+
+@media (orientation: landscape) and (max-height: 499px) {
+  .rev-chart__plot {
+    height: 190px;
+  }
+}
+
+/* Small phones sideways: under 700px wide, but two columns still fit. */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 560px) and (max-width: 699px) {
+  .ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .area-rev,
+  .area-stats,
+  .area-bar {
+    grid-column: 1 / -1;
+  }
+
+  .stat-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stat-tile {
+    padding: 12px;
+  }
+
+  .stat-tile__value {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Large text ---------- */
+
+[data-text="large"] :is(.ov-grid, .stat-tiles, .split-legend) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-text="large"] .ov-grid > * {
+  grid-column: 1 / -1;
+}
+
+[data-text="large"] :is(.donut, .ranked__head, .ov-banner, .install-hint) {
+  flex-wrap: wrap;
+}
+
+[data-text="large"] .seg {
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 24px;
+}
+
+[data-text="large"] .latest__row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+[data-text="large"] .latest__amount {
+  grid-column: 2;
+}
+
+/* Follows the page width too, so an amount stays on one line. */
+[data-text="large"] .rev-card__total {
+  font-size: min(2.75rem, 10vw);
+}
+
+[data-text="large"] .fd__total {
+  font-size: min(2rem, 9vw);
+}
+
+@media (max-width: 300px) {
+  .ov-card {
+    padding-inline: 14px;
+  }
 }

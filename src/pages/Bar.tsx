@@ -8,7 +8,6 @@ import {
   TrendingUp,
   Wine,
 } from "lucide-react";
-import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -32,8 +31,12 @@ import {
   gridProps,
   inkTooltip,
 } from "../components/page/chartTheme";
+import LongName from "../components/LongName";
 import TrendBadge from "../components/TrendBadge";
 import { useAnalytics } from "../context/AnalyticsContext";
+import { usePageState } from "../hooks/usePageState";
+import { NOT_AVAILABLE, periodOptions } from "../lib/periods";
+import { useTextScale } from "../textScale";
 import {
   calculatePercentageChange,
   formatCompactNaira,
@@ -57,7 +60,7 @@ const {
 const [
   selectedPeriodStart,
   setSelectedPeriodStart,
-] = useState("");
+] = usePageState("bar.period", "");
 
 const selectedPeriod =
   reportPeriods.find(
@@ -110,6 +113,8 @@ const barAnalytics =
   }));
 
   const yearToDate = useYearToDate();
+
+  const textScale = useTextScale();
 
 const highestRevenueDrink =
   barAnalytics?.highestRevenueDrink ?? null;
@@ -191,24 +196,28 @@ const dailyChartData =
       : 0;
 
   const revenueChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       barRevenue,
       previousBarRevenue,
     );
 
   const salesChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       totalSales,
       previousTotalSales,
     );
 
   const drinksChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       totalDrinksSold,
       previousDrinksSold,
     );
 
   const averageSaleChange =
+    comparisonPeriod &&
     calculatePercentageChange(
       averageSaleValue,
       previousAverageSaleValue,
@@ -268,10 +277,7 @@ const dailyChartData =
         <PeriodSelect
           value={selectedPeriod?.start ?? ""}
           onChange={setSelectedPeriodStart}
-          options={reportPeriods.map((period) => ({
-            value: period.start,
-            label: period.label,
-          }))}
+          options={periodOptions(reportPeriods, selectedPeriod)}
           ariaLabel="Select Bar reporting period"
         />
 
@@ -279,6 +285,7 @@ const dailyChartData =
           type="button"
           className="pg-btn"
           onClick={refreshAnalytics}
+          aria-busy={isRefreshing}
           aria-label="Refresh Bar analytics"
         >
           <RefreshCw
@@ -290,21 +297,6 @@ const dailyChartData =
         </button>
       </PageHeader>
 
-      {error && (
-        <section className="bar-inline-alert">
-          <span>
-            Some analytics may be temporarily
-            outdated.
-          </span>
-
-          <button
-            type="button"
-            onClick={refreshAnalytics}
-          >
-            Retry
-          </button>
-        </section>
-      )}
 
       <section
         className="bar-kpi-grid"
@@ -471,9 +463,9 @@ const dailyChartData =
                 <span>Previous period</span>
 
                 <strong>
-                  {formatNaira(
-                    previousBarRevenue,
-                  )}
+                  {comparisonPeriod
+                    ? formatNaira(previousBarRevenue)
+                    : NOT_AVAILABLE}
                 </strong>
               </div>
             </div>
@@ -624,7 +616,9 @@ const dailyChartData =
                 Drink
               </span>
 
-              <h3>{drink.drinkName}</h3>
+              <h3>
+                <LongName name={drink.drinkName} />
+              </h3>
             </div>
 
             <span className="bar-drink-card__share">
@@ -825,7 +819,7 @@ const dailyChartData =
           <YAxis tick={axisTick}
             tickLine={false}
             axisLine={false}
-            width={68}
+            width={68 * textScale}
             tickFormatter={(value) =>
               formatCompactNaira(
                 Number(value),
@@ -906,7 +900,7 @@ const dailyChartData =
     {highestRevenueDrink ? (
       <div className="bar-leader-card">
         <strong>
-          {highestRevenueDrink.drinkName}
+          <LongName name={highestRevenueDrink.drinkName} />
         </strong>
 
         <span>
@@ -947,7 +941,7 @@ const dailyChartData =
     {mostSoldDrink ? (
       <div className="bar-leader-card">
         <strong>
-          {mostSoldDrink.drinkName}
+          <LongName name={mostSoldDrink.drinkName} />
         </strong>
 
         <span>

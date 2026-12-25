@@ -5,22 +5,23 @@ import type { CSSProperties } from "react";
  * Same style as the Overview chart: sage main series, terracotta second
  * series, dashed light grid, 11px axis labels, dark ink tooltip.
  *
- * Recharts needs plain colour strings (not CSS variables) in some places,
- * so the values from styles/tokens.css are repeated here.
+ * The colours are the CSS variables of styles/tokens.css, so charts follow the
+ * light / dark theme (and print) by themselves. rem for the text, so it
+ * follows the text size.
  */
 
 export const CHART_COLORS = {
-  sage: "#4f7a58",
-  terra: "#c9694a",
-  grid: "#e4ddcc",
-  axis: "#5b6252",
-  ink: "#23291f",
-  card: "#fbf9f4",
+  sage: "var(--sage)",
+  terra: "var(--terra)",
+  grid: "var(--card-border)",
+  axis: "var(--muted-strong)",
+  card: "var(--card)",
+  cursor: "var(--sage-cursor)",
 } as const;
 
 export const axisTick = {
   fill: CHART_COLORS.axis,
-  fontSize: 11,
+  fontSize: "0.6875rem",
 } as const;
 
 export const gridProps = {
@@ -29,24 +30,24 @@ export const gridProps = {
 } as const;
 
 const tooltipContentStyle: CSSProperties = {
-  background: CHART_COLORS.ink,
-  border: "none",
+  background: "var(--tip-bg)",
+  border: "var(--tip-border)",
   borderRadius: 12,
   padding: "9px 13px",
-  boxShadow: "0 8px 20px rgba(35, 41, 31, 0.28)",
+  boxShadow: "var(--shadow-tip)",
 };
 
 /** Spread onto <Tooltip>: dark ink tooltip with cream text. */
 export const inkTooltip = {
   contentStyle: tooltipContentStyle,
   labelStyle: {
-    color: "rgba(251, 249, 244, 0.82)",
-    fontSize: 12,
+    color: "var(--tip-muted)",
+    fontSize: "0.75rem",
     marginBottom: 2,
   } satisfies CSSProperties,
   itemStyle: {
-    color: CHART_COLORS.card,
-    fontSize: 14,
+    color: "var(--tip-text)",
+    fontSize: "0.875rem",
     fontWeight: 600,
   } satisfies CSSProperties,
   cursor: { stroke: CHART_COLORS.sage, strokeDasharray: "3 4" },
@@ -61,15 +62,15 @@ export const activeDot = {
 
 /*
  * Ranking donuts (Kitchen, Bar): top 6 segments in this order, then
- * "Other". Each keeps at least 3:1 contrast with the cream cards.
+ * "Other". The values are in styles/tokens.css.
  */
 export const RANK_COLORS = [
-  "#4f7a58",
-  "#c9694a",
-  "#b08a2e",
-  "#2f6f73",
-  "#8a5a83",
-  "#6b7a8f",
+  "var(--rank-1)",
+  "var(--rank-2)",
+  "var(--rank-3)",
+  "var(--rank-4)",
+  "var(--rank-5)",
+  "var(--rank-6)",
 ] as const;
 
-export const RANK_OTHER_COLOR = "#cfc7b0";
+export const RANK_OTHER_COLOR = "var(--rank-other)";

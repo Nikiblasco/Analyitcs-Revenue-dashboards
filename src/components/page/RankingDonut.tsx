@@ -80,7 +80,7 @@ export default function RankingDonut({
               cy={SIZE / 2}
               r={RADIUS}
               fill="none"
-              stroke="#ece6d6"
+              stroke="var(--track)"
               strokeWidth={STROKE}
             />
 

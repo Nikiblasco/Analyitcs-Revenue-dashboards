@@ -57,7 +57,7 @@
 
 .pg-title {
   font-family: var(--font-display);
-  font-size: clamp(28px, 7.5vw, 38px);
+  font-size: clamp(1.75rem, 7.5vw, 2.375rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.015em;
@@ -66,14 +66,14 @@
 .pg-desc {
   margin-top: 8px;
   max-width: 62ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted-strong);
 }
 
 .pg-period {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
@@ -101,7 +101,7 @@
 
 .period-select svg {
   flex: none;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .period-select select {
@@ -113,7 +113,7 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   appearance: none;
   -webkit-appearance: none;
@@ -143,7 +143,7 @@
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -162,7 +162,7 @@
 .reports-state-card button {
   border-color: var(--sage);
   background: var(--sage);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .pg-btn--primary:hover,
@@ -202,7 +202,7 @@
   height: 38px;
   border-radius: 50%;
   background: var(--sage-soft);
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 :is(
@@ -337,7 +337,7 @@
   )
   h2 {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.005em;
@@ -356,7 +356,7 @@
     .kitchen-panel__header
   )
   p:not(.bar-eyebrow):not(.kitchen-eyebrow) {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.45;
   color: var(--muted-strong);
 }
@@ -370,12 +370,12 @@
 .bar-eyebrow,
 .kitchen-eyebrow,
 .reports-panel__header > div:first-child > span {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   line-height: 1.3;
   text-transform: uppercase;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 /* Period / status chips that sit in a section heading. */
@@ -395,7 +395,7 @@
   border-radius: 999px;
   background: var(--card);
   color: var(--muted-strong);
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -403,7 +403,7 @@
 .lodging-chart-status {
   margin-left: 0;
   background: var(--sage-soft);
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .lodging-chart-status-dot {
@@ -535,7 +535,7 @@
   height: 38px;
   border-radius: 50%;
   background: var(--sage-soft);
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .report-type-card > svg {
@@ -545,7 +545,7 @@
   padding: 9px;
   border-radius: 50%;
   background: var(--sage-soft);
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 /* Labels */
@@ -558,7 +558,7 @@
 .occupancy-summary-card span,
 .room-performance-overview-card span,
 .booking-trends-summary-card span {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.08em;
@@ -578,7 +578,7 @@
 .booking-trends-summary-card strong {
   margin-top: 6px;
   font-family: var(--font-display);
-  font-size: clamp(18px, 12cqi, 28px);
+  font-size: clamp(1.125rem, 12cqi, 1.75rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -607,7 +607,7 @@
 .booking-trends-summary-card small {
   display: block;
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.4;
   color: var(--muted-strong);
 }
@@ -633,7 +633,7 @@
   gap: 4px;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -647,7 +647,7 @@
 
 .bar-trend--negative,
 .kitchen-trend--negative {
-  background: rgba(185, 64, 47, 0.1);
+  background: var(--danger-tint);
   color: var(--danger);
 }
 
@@ -713,7 +713,7 @@
 }
 
 .lodging-chart-header > div:first-child span {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -722,14 +722,14 @@
 
 .lodging-chart-header > div:first-child strong {
   font-family: var(--font-display);
-  font-size: clamp(24px, 7vw, 32px);
+  font-size: clamp(1.5rem, 7vw, 2rem);
   font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .lodging-chart-header > div:first-child small {
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -752,13 +752,13 @@
 
 .lodging-empty-state h3 {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
 .lodging-empty-state p {
   max-width: 36ch;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted-strong);
 }
 
@@ -768,19 +768,20 @@
   gap: 2px;
   padding: 9px 13px;
   border-radius: 12px;
-  background: var(--ink);
-  color: var(--card);
-  box-shadow: 0 8px 20px rgba(35, 41, 31, 0.28);
+  border: var(--tip-border);
+  background: var(--tip-bg);
+  color: var(--tip-text);
+  box-shadow: var(--shadow-tip);
 }
 
 .lodging-chart-tooltip span {
-  font-size: 12px;
-  color: rgba(251, 249, 244, 0.82);
+  font-size: 0.75rem;
+  color: var(--tip-muted);
 }
 
 .lodging-chart-tooltip strong {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* Occupancy */
@@ -797,7 +798,7 @@
 .room-performance-room h3,
 .room-analytics-room h3 {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -807,18 +808,18 @@
 .room-analytics-attention span {
   display: block;
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .occupancy-insight-card p,
 .booking-insight-card p,
 .room-analytics-attention p {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--muted-strong);
 }
@@ -847,7 +848,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
@@ -927,7 +928,7 @@
 .room-analytics-revenue-grid span,
 .room-analytics-occupancy-header span {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.3;
   color: var(--muted-strong);
 }
@@ -945,8 +946,8 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--sage-soft);
-  color: var(--sage-text);
-  font-size: 11.5px;
+  color: var(--label);
+  font-size: 0.71875rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -956,7 +957,7 @@
   display: block;
   margin-top: 4px;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -967,7 +968,7 @@
 .room-analytics-primary small {
   display: block;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -992,7 +993,7 @@
 .room-analytics-occupancy-header strong {
   display: block;
   margin-top: 3px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -1049,7 +1050,7 @@
 .room-analytics-summary-card span,
 .booking-value-card span {
   display: block;
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1062,7 +1063,7 @@
   display: block;
   margin-top: 4px;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -1072,20 +1073,20 @@
 .room-analytics-summary-card p,
 .booking-value-card p {
   margin-top: 6px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.5;
   color: var(--muted-strong);
 }
 
 .room-analytics-attention {
   padding: 16px 18px;
-  border: 1px solid rgba(168, 116, 26, 0.45);
+  border: 1px solid var(--warn-line);
   border-radius: var(--radius-card);
-  background: rgba(168, 116, 26, 0.09);
+  background: var(--warn-tint);
 }
 
 .room-analytics-attention-icon {
-  background: rgba(168, 116, 26, 0.16);
+  background: var(--warn-tint-strong);
   color: var(--warn-text);
 }
 
@@ -1114,22 +1115,22 @@
 .booking-trends-chart-card__head span {
   display: block;
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .booking-trends-chart-card__head h3 {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
 .booking-trends-chart-card__head p {
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted-strong);
 }
 
@@ -1172,8 +1173,8 @@
 .room-performance-error,
 .room-analytics-error,
 .booking-trends-error {
-  border-color: rgba(185, 64, 47, 0.35);
-  background: rgba(185, 64, 47, 0.06);
+  border-color: var(--danger-line);
+  background: var(--danger-tint-faint);
 }
 
 .lodging-revenue-error strong,
@@ -1215,7 +1216,7 @@
 }
 
 .contribution__head span {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1224,7 +1225,7 @@
 
 .contribution__head strong {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
@@ -1255,7 +1256,7 @@
 }
 
 .contribution p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
@@ -1318,7 +1319,7 @@
 .bar-performance-row__comparison span,
 .kitchen-performance-row__comparison span {
   display: block;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -1326,7 +1327,7 @@
 .kitchen-performance-row strong {
   display: block;
   margin-top: 2px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -1356,8 +1357,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 4.75rem;
+  height: 4.75rem;
   border: 6px solid var(--sage-soft);
   border-radius: 50%;
   background: var(--card);
@@ -1366,22 +1367,22 @@
 .bar-efficiency-score__ring span,
 .kitchen-efficiency-score__ring span {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: var(--sage-text);
+  color: var(--label);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .bar-efficiency-score strong,
 .kitchen-efficiency-score strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 .bar-efficiency-score p,
 .kitchen-efficiency-score p {
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.45;
   color: var(--muted-strong);
 }
@@ -1398,7 +1399,7 @@
 .bar-efficiency-stats span,
 .kitchen-efficiency-stats span {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted-strong);
 }
 
@@ -1407,7 +1408,7 @@
   display: block;
   margin-top: 3px;
   font-family: var(--font-display);
-  font-size: clamp(16px, 5vw, 20px);
+  font-size: clamp(1rem, 5vw, 1.25rem);
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
@@ -1424,7 +1425,7 @@
 .bar-leader-card strong,
 .kitchen-menu-leader strong {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -1432,9 +1433,9 @@
 
 .bar-leader-card span,
 .kitchen-menu-leader span {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: var(--sage-text);
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1442,7 +1443,7 @@
 .kitchen-menu-leader p,
 .bar-empty-copy,
 .kitchen-empty-copy {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.45;
   color: var(--muted-strong);
 }
@@ -1487,16 +1488,16 @@
 .bar-drink-card__label,
 .kitchen-top-item-card__content > span {
   display: block;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .bar-drink-card h3,
 .kitchen-top-item-card h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -1507,8 +1508,8 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--sage-soft);
-  color: var(--sage-text);
-  font-size: 12px;
+  color: var(--label);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -1516,7 +1517,7 @@
 .bar-drink-card__stats span,
 .bar-drink-card__contribution span {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted-strong);
 }
 
@@ -1524,7 +1525,7 @@
   display: block;
   margin-top: 3px;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -1547,7 +1548,7 @@
 .bar-drink-card__stats strong {
   display: block;
   margin-top: 3px;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -1562,7 +1563,7 @@
 }
 
 .bar-drink-card__contribution strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1582,8 +1583,8 @@
   padding: 0 8px;
   border-radius: 999px;
   background: var(--sage-soft);
-  color: var(--sage-text);
-  font-size: 13px;
+  color: var(--label);
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1601,14 +1602,14 @@
 
 .kitchen-top-item-card__metrics span {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted-strong);
 }
 
 .kitchen-top-item-card__metrics strong {
   display: block;
   margin-top: 2px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -1635,14 +1636,14 @@
 .kitchen-search-placeholder svg,
 .kitchen-search-no-results svg,
 .reports-empty svg {
-  color: var(--sage);
+  color: var(--icon-empty);
 }
 
 .bar-drink-empty h3,
 .kitchen-menu-empty h3,
 .kitchen-search-placeholder h3 {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
@@ -1652,14 +1653,14 @@
 .kitchen-search-no-results p,
 .reports-empty p {
   max-width: 46ch;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.5;
   color: var(--muted-strong);
 }
 
 .kitchen-search-placeholder > span {
-  font-size: 12.5px;
-  color: var(--sage-text);
+  font-size: 0.78125rem;
+  color: var(--label);
 }
 
 /* Charts */
@@ -1694,7 +1695,7 @@
 
 .kitchen-menu-search > svg {
   flex: none;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .kitchen-menu-search input {
@@ -1704,7 +1705,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .kitchen-menu-search input:focus-visible {
@@ -1762,13 +1763,13 @@
 
 .kitchen-search-result strong {
   display: block;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .kitchen-search-result span {
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -1795,7 +1796,7 @@
 
 .kitchen-menu-inspector__header h3 {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -1803,7 +1804,7 @@
 
 .kitchen-menu-inspector__header p {
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted-strong);
 }
 
@@ -1827,25 +1828,25 @@
 
 .kitchen-menu-inspector__featured > span,
 .kitchen-menu-inspector__stats span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted-strong);
 }
 
 .kitchen-menu-inspector__featured > strong {
   font-family: var(--font-display);
-  font-size: clamp(24px, 7vw, 30px);
+  font-size: clamp(1.5rem, 7vw, 1.875rem);
   font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .kitchen-menu-inspector__featured > p {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted-strong);
 }
 
 .kitchen-menu-inspector__progress {
-  background: rgba(79, 122, 88, 0.18);
+  background: var(--sage-track);
 }
 
 .kitchen-menu-inspector__stats {
@@ -1870,14 +1871,14 @@
 .kitchen-menu-inspector__stats strong {
   display: block;
   margin-top: 3px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .kitchen-menu-inspector__stats small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted-strong);
 }
 
@@ -1894,7 +1895,7 @@
 .kitchen-insight-banner h2 {
   margin-top: 4px;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -1902,7 +1903,7 @@
 .bar-insight-banner p:not(.bar-eyebrow),
 .kitchen-insight-banner p:not(.kitchen-eyebrow) {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
   color: var(--muted-strong);
 }
@@ -1921,10 +1922,10 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 10px 10px 16px;
-  border: 1px solid rgba(168, 116, 26, 0.45);
+  border: 1px solid var(--warn-line);
   border-radius: 16px;
-  background: rgba(168, 116, 26, 0.09);
-  font-size: 14px;
+  background: var(--warn-tint);
+  font-size: 0.875rem;
 }
 
 .bar-inline-alert button,
@@ -1934,8 +1935,8 @@
   border: 0;
   border-radius: 999px;
   background: var(--sage);
-  color: #fff;
-  font-size: 14px;
+  color: var(--on-accent);
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1946,7 +1947,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  border-color: rgba(185, 64, 47, 0.35);
+  border-color: var(--danger-line);
 }
 
 .bar-error > svg,
@@ -1963,14 +1964,14 @@
 .bar-error h1,
 .kitchen-error h1 {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 
 .bar-error p:not(.bar-eyebrow),
 .kitchen-error p:not(.kitchen-eyebrow) {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted-strong);
 }
 
@@ -2019,7 +2020,7 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   margin-left: auto;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -2060,17 +2061,17 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 50%;
   background: var(--sage-soft);
-  color: var(--sage-text);
-  font-size: 12px;
+  color: var(--label);
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
 .reports-summary-item p {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink);
 }
@@ -2090,7 +2091,7 @@
 .reports-table th {
   padding: 10px 12px;
   border-bottom: 1px solid var(--card-border);
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-align: left;
@@ -2102,7 +2103,7 @@
 .reports-table td {
   padding: 13px 12px;
   border-bottom: 1px solid var(--card-border);
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
 }
 
@@ -2176,7 +2177,7 @@
   .reports-table td::before {
     content: attr(data-label);
     flex: none;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     color: var(--muted-strong);
     white-space: normal;
     text-align: left;
@@ -2185,7 +2186,7 @@
   .reports-table td[data-label="Department"],
   .reports-table td[data-label="Room type"] {
     padding-top: 6px;
-    font-size: 16px;
+    font-size: 1rem;
     text-align: left;
   }
 
@@ -2215,16 +2216,16 @@
 
 .reports-state-card h2 {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 
 .reports-state-card > svg {
-  color: var(--sage);
+  color: var(--icon-empty);
 }
 
 .reports-state-card--error {
-  border-color: rgba(185, 64, 47, 0.35);
+  border-color: var(--danger-line);
 }
 
 .reports-state-card--error > svg {
@@ -2243,7 +2244,7 @@
 :is(.lodging-page, .bar-page, .kitchen-page, .reports-page)
   .recharts-legend-item-text {
   color: var(--ink) !important;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 /* =====================================================================
@@ -2269,6 +2270,13 @@
 /* =====================================================================
    Motion (progressive enhancement)
 ===================================================================== */
+
+/* The spinning icon says it; without motion the button fades instead. */
+@media (prefers-reduced-motion: reduce) {
+  .pg-btn[aria-busy="true"] {
+    opacity: 0.65;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .is-spinning,
@@ -2297,7 +2305,7 @@
 
 @media print {
   body {
-    background: #fff;
+    background: var(--paper);
   }
 
   .skip-link,
@@ -2366,17 +2374,17 @@
 }
 
 .ytd-card__label {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .ytd-card__amount {
   margin-top: 4px;
   font-family: var(--font-display);
-  font-size: clamp(26px, 9cqi, 36px);
+  font-size: clamp(1.625rem, 9cqi, 2.25rem);
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -2385,12 +2393,12 @@
 }
 
 .ytd-card__caption {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted-strong);
 }
 
 .ytd-card__note {
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   font-style: italic;
   color: var(--muted-strong);
 }
@@ -2411,7 +2419,7 @@
 }
 
 .ytd-card__part dt {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2421,15 +2429,19 @@
 .ytd-card__part dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ytd-card__part dd.is-long {
+  font-size: 1rem;
 }
 
 .ytd-card__part dd.ytd-card__note {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   white-space: normal;
 }
@@ -2452,8 +2464,8 @@
 .rank-donut__chart {
   position: relative;
   flex: none;
-  width: 160px;
-  height: 160px;
+  width: 10rem;
+  height: 10rem;
 }
 
 .rank-donut__svg {
@@ -2494,7 +2506,7 @@
   display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.25;
   color: var(--muted-strong);
   -webkit-box-orient: vertical;
@@ -2503,7 +2515,7 @@
 
 .rank-donut__amount {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
@@ -2512,9 +2524,9 @@
 }
 
 .rank-donut__share {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--sage-text);
+  color: var(--label);
 }
 
 .rank-donut__legend {
@@ -2536,7 +2548,7 @@
   min-height: var(--tap);
   padding: 4px 10px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 
@@ -2588,8 +2600,8 @@
   }
 
   .rank-donut__chart {
-    width: 180px;
-    height: 180px;
+    width: 11.25rem;
+    height: 11.25rem;
   }
 
   .rank-donut__legend {
@@ -2620,7 +2632,7 @@
 .stat-card__sub {
   display: block;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--muted-strong);
 }
 
@@ -2640,5 +2652,196 @@
 
   .rank-donut__legend {
     max-width: 560px;
+  }
+}
+
+/* =====================================================================
+   Phone sideways
+===================================================================== */
+
+@media (orientation: landscape) and (max-height: 499px) {
+  .lodging-chart-container,
+  .bar-daily-chart,
+  .kitchen-daily-chart,
+  .reports-chart,
+  .reports-chart--small {
+    height: 220px;
+    min-height: 200px;
+  }
+
+  .booking-trends-chart {
+    height: 200px;
+  }
+}
+
+/* =====================================================================
+   Long names
+===================================================================== */
+
+/* The highlighted row shows the whole name. */
+.rank-donut__row.is-active .rank-donut__row-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.bar-drink-card__header > div,
+.kitchen-top-item-card__content,
+.kitchen-search-result > div:first-child,
+.kitchen-menu-inspector__header > div,
+:is(.room-performance-room, .room-analytics-room) > div:last-child {
+  min-width: 0;
+}
+
+:is(
+    .bar-insight-banner,
+    .kitchen-insight-banner,
+    .room-analytics-room,
+    .room-analytics-attention,
+    .reports-summary-item,
+    .kitchen-search-no-results
+  ) {
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================================
+   Large text
+===================================================================== */
+
+[data-text="large"]
+  :is(
+    .lodging-kpi-grid,
+    .bar-kpi-grid,
+    .kitchen-kpi-grid,
+    .reports-kpi-grid,
+    .reports-type-grid,
+    .lodging-revenue-summary-grid,
+    .occupancy-summary-grid,
+    .room-performance-overview-grid,
+    .booking-trends-summary-grid,
+    .room-analytics-summary-grid,
+    .room-performance-grid,
+    .room-analytics-grid,
+    .bar-drink-grid,
+    .kitchen-top-items-grid,
+    .bar-drink-leaders-grid,
+    .kitchen-menu-leaders-grid,
+    .kitchen-menu-inspector__stats,
+    .kitchen-menu-inspector__main,
+    .bar-overview-grid,
+    .kitchen-overview-grid,
+    .booking-trends-detail-grid,
+    .reports-content-grid
+  ) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+[data-text="large"] .reports-panel--wide {
+  grid-column: auto;
+}
+
+[data-text="large"]
+  :is(
+    .room-performance-metrics,
+    .room-analytics-revenue-grid,
+    .room-analytics-primary,
+    .bar-drink-card__stats,
+    .bar-efficiency-stats,
+    .kitchen-efficiency-stats,
+    .kitchen-top-item-card__metrics
+  ) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+[data-text="large"]
+  :is(
+    .bar-performance-row,
+    .kitchen-performance-row,
+    .bar-efficiency-score,
+    .kitchen-efficiency-score,
+    .kitchen-search-result,
+    .contribution__head,
+    .room-performance-card-top,
+    .room-analytics-card-header,
+    .bar-drink-card__header,
+    .bar-drink-card__contribution > div:first-child,
+    .lodging-section-heading,
+    .occupancy-section-heading,
+    .room-performance-heading,
+    .room-analytics-heading,
+    .booking-trends-heading,
+    .reports-panel__header
+  ) {
+  flex-wrap: wrap;
+}
+
+[data-text="large"] .rank-donut {
+  flex-direction: column;
+}
+
+[data-text="large"] .rank-donut__row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+[data-text="large"] .rank-donut__row-name {
+  grid-column: 2 / -1;
+}
+
+[data-text="large"] .rank-donut__row-value {
+  grid-column: 2;
+}
+
+[data-text="large"] :is(.pg-btn, .period-select) {
+  white-space: normal;
+}
+
+[data-text="large"] .ytd-card__amount {
+  font-size: min(2.25rem, 11cqi);
+}
+
+@media (min-width: 700px) {
+  [data-text="large"] .reports-table :is(th, td) {
+    padding-inline: 6px;
+  }
+}
+
+/* A select cannot wrap, so its text also follows the page width. */
+@media (min-width: 301px) {
+  [data-text="large"] .period-select select {
+    font-size: min(0.875rem, 5.2vw);
+  }
+}
+
+/* Dark: keep the up / down arrow at full size, so it is not just a colour. */
+[data-theme="dark"] :is(.positive, .negative) > svg {
+  flex: none;
+}
+
+[data-text="large"] .ytd-card__parts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+[data-text="large"] .ytd-card,
+[data-text="large"] .contribution {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-text="large"] :is(.bar-kpi-card__top, .kitchen-kpi-card__top) {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 300px) {
+  .lodging-revenue-section .lodging-chart-header > div strong,
+  .ytd-card__part dd,
+  .room-performance-card h3 {
+    font-size: 1rem;
+  }
+
+  .pg-title {
+    font-size: 1.5rem;
+  }
+
+  .reports-table td {
+    flex-wrap: wrap;
+    gap: 2px 14px;
   }
 }

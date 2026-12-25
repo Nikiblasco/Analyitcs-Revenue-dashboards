@@ -9,6 +9,8 @@ import {
   sellsText,
   type StockRow,
 } from "../../lib/stock";
+import { isLongName } from "../../lib/names";
+import LongName from "../LongName";
 import { StatusChip } from "./StockChips";
 
 type StockListProps = {
@@ -58,10 +60,17 @@ function DrinkName({
       data-drink={name}
       aria-haspopup="dialog"
     >
-      {name}
+      {/* Cut to two lines; the panel it opens shows the full name. */}
+      {isLongName(name) ? (
+        <span className="is-two-lines">{name}</span>
+      ) : (
+        name
+      )}
     </button>
   ) : (
-    <span className="stock-name">{name}</span>
+    <span className="stock-name">
+      <LongName name={name} />
+    </span>
   );
 }
 
